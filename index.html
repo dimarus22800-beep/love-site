@@ -1182,6 +1182,7 @@
   let noiseTimer = null;
   let sliceTimer = null;
   let finaleScheduled = false;
+  let finaleWatchdog = null;
 
   function makeSlices() {
     if (!slicesEl) return;
@@ -1232,12 +1233,48 @@
     if (!finaleEl || !finaleVideo) return;
     finaleEl.classList.add('on');
     try { audio.pause(); } catch (err) { /* музыки может не быть */ }
-    try {
-      finaleVideo.currentTime = 0;
-      const p = finaleVideo.play();
-      if (p && p.catch) p.catch(() => {});
-    } catch (err) { /* автозапуск запрещён — останется постер */ }
+
+    const v = finaleVideo;
+    const go = () => {
+      try {
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (err) { /* ничего не поделать */ }
+    };
+
+    if (v.readyState >= 3) {
+      go();                       // картинка готова — играем сразу
+    } else {
+      // Данных мало: играть сейчас = чёрный экран при идущем звуке.
+      // Ждём, пока появится первый кадр, и только потом запускаем.
+      v.addEventListener('canplay', go, { once: true });
+      if (v.readyState === 0) {
+        try { v.preload = 'auto'; v.load(); } catch (err) {}
+      }
+    }
+    if (v.currentTime > 0.05) { try { v.currentTime = 0; } catch (err) {} }
+
+    /* Страховка: если за 8 секунд видео так и не пошло — не держим чёрный экран,
+       возвращаем билет. */
+    clearTimeout(finaleWatchdog);
+    finaleWatchdog = setTimeout(() => {
+      if (finaleEl.classList.contains('on') && (finaleVideo.paused || finaleVideo.readyState < 2)) {
+        finaleEl.classList.remove('on');
+      }
+    }, 8000);
   }
+
+  /* Начинаем качать видео с первого же действия человека — 4 МБ успевают
+     загрузиться, пока она читает и выбирает. */
+  let finalePreloaded = false;
+  function preloadFinale() {
+    if (finalePreloaded || !finaleVideo) return;
+    finalePreloaded = true;
+    try { finaleVideo.preload = 'auto'; finaleVideo.load(); } catch (err) {}
+  }
+  ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (t) {
+    window.addEventListener(t, preloadFinale, { once: true, passive: true });
+  });
 
   /* Билет собрался → экран ломается → чёрный → видео */
   function runGlitch() {
@@ -1263,6 +1300,9 @@
 
   if (finaleVideo) {
     finaleVideo.addEventListener('ended', () => {
+      /* Перематываем на начало, пока элемент ещё виден — иначе на повторе
+         браузер может не перерисовать кадр и останется чёрный экран. */
+      try { finaleVideo.currentTime = 0; } catch (err) {}
       if (finaleEl) finaleEl.classList.remove('on');
     });
   }
