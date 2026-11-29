@@ -590,7 +590,8 @@
     MODE: 'legacy',                // 'proxy' (безопасно, нужен worker.js) или 'legacy' (токен в файле)
     PROXY_URL: 'https://square-lake-8c0d.bibercxzp.workers.dev',
     TG_TOKEN: '9262870111:AAHFdrZGedlG0JakCEDFcxFCwXCGUD8ZprU',
-    TG_CHAT_ID: '1121644244'
+    TG_CHAT_ID: '1121644244',
+    MUSIC_ENABLED: false           // музыка выключена. Появится трек — положи его как music.mp3 и поставь true
   };
 
   function sendToTelegram(text) {
@@ -635,10 +636,65 @@
     setTimeout(() => { if (galleryHint.parentNode) galleryHint.remove(); }, 800);
   }
 
+  /* ============================================ */
+  /* ============ ЩЕЛЧОК ПРИ ПЕРЕВОРОТЕ ========= */
+  /* ============================================ */
+  /* Звук синтезируется прямо в браузере — ни одного лишнего файла
+     и ни байта к весу страницы. */
+  let clickCtx = null;
+
+  function playFlipClick(toBack) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!clickCtx) clickCtx = new Ctx();
+      if (clickCtx.state === 'suspended') clickCtx.resume();
+
+      const t = clickCtx.currentTime;
+      const dur = 0.07;
+
+      // короткий шумовой «тик» — сам щелчок
+      const len = Math.max(1, Math.floor(clickCtx.sampleRate * dur));
+      const buf = clickCtx.createBuffer(1, len, clickCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const k = i / len;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 7);
+      }
+      const src = clickCtx.createBufferSource();
+      src.buffer = buf;
+
+      const bp = clickCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = toBack ? 2400 : 1750;   // вперёд выше, назад ниже
+      bp.Q.value = 1.1;
+
+      const g = clickCtx.createGain();
+      g.gain.setValueAtTime(0.22, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+      src.connect(bp); bp.connect(g); g.connect(clickCtx.destination);
+      src.start(t); src.stop(t + dur + 0.01);
+
+      // мягкая низкая «подложка», чтобы щелчок не был сухим
+      const osc = clickCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(toBack ? 210 : 165, t);
+      const og = clickCtx.createGain();
+      og.gain.setValueAtTime(0.09, t);
+      og.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(og); og.connect(clickCtx.destination);
+      osc.start(t); osc.stop(t + 0.1);
+    } catch (err) {
+      /* звук не критичен: если браузер не дал — просто молчим */
+    }
+  }
+
   document.querySelectorAll('.photo').forEach(photo => {
     const toggle = () => {
       const isFlipped = photo.classList.toggle('flipped');
       photo.setAttribute('aria-pressed', isFlipped ? 'true' : 'false');
+      playFlipClick(isFlipped);
       if (isFlipped) hideGalleryHint();
     };
     photo.addEventListener('click', toggle);
@@ -662,6 +718,13 @@
 
   audio.volume = 0.35;
 
+  /* Музыка выключена. Кнопку прячем, но весь механизм остаётся на месте:
+     положишь трек — поменяешь одну строку CONFIG.MUSIC_ENABLED на true. */
+  if (!CONFIG.MUSIC_ENABLED) {
+    if (musicBtn) musicBtn.style.display = 'none';
+    try { audio.pause(); } catch (err) { /* ещё не загрузился */ }
+  }
+
   let userMuted = false;      // человек сам выключил музыку кнопкой
   let videoIsPlaying = false; // сейчас смотрит видео
 
@@ -681,7 +744,7 @@
   let gesturesArmed = false; // ждём действия человека
 
   function startMusic() {
-    if (starting || userMuted || videoIsPlaying || !audio.paused) return;
+    if (!CONFIG.MUSIC_ENABLED || starting || userMuted || videoIsPlaying || !audio.paused) return;
     starting = true;
     const p = audio.play();
     if (!p || !p.then) { starting = false; return; }
@@ -697,7 +760,7 @@
   }
 
   function armGestures() {
-    if (gesturesArmed) return;
+    if (!CONFIG.MUSIC_ENABLED || gesturesArmed) return;
     gesturesArmed = true;
     document.addEventListener('pointerdown', onUserAction, true);
     document.addEventListener('keydown', onUserAction, true);
@@ -715,6 +778,7 @@
   }
 
   function toggleMusic() {
+    if (!CONFIG.MUSIC_ENABLED) return;
     if (audio.paused) {
       userMuted = false;
       const p = audio.play();
@@ -755,7 +819,7 @@
      и только после этого трек спокойно догружается в фоне.
      К первому касанию он уже готов и играет мгновенно. */
   function warmUpAudio() {
-    if (audio.preload === 'auto') return;
+    if (!CONFIG.MUSIC_ENABLED || audio.preload === 'auto') return;
     audio.preload = 'auto';
     try { audio.load(); } catch (err) { /* очень старые браузеры */ }
   }
