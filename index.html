@@ -59,24 +59,50 @@
   .love-note { position: absolute; font-family: 'Marck Script', cursive; font-size: calc(clamp(1rem, 3.2vw, 1.7rem) * var(--scale, 1)); color: #ffe0ea; white-space: nowrap; text-shadow: 0 0 10px rgba(255,90,140,0.95), 0 0 26px rgba(255,50,110,0.6), 0 0 50px rgba(255,40,100,0.3); opacity: 0; will-change: opacity, transform; animation: loveFade var(--dur, 8s) ease-in-out forwards; user-select: none; }
   @keyframes loveFade { 0% { opacity: 0; transform: translateY(10px) scale(0.94); } 20% { opacity: 1; transform: translateY(0) scale(1); } 75% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-12px) scale(1.03); } }
 
-  /* Фраза, которая проявляется на вспышке молнии */
-  #kiss-phrase {
-    position: fixed; left: 0; right: 0; top: 36%; z-index: 3;
-    text-align: center; pointer-events: none; opacity: 0; padding: 26px 16px;
-    font-family: 'Montserrat', sans-serif; font-weight: 400;
-    font-size: clamp(1rem, 4.4vw, 1.8rem);
-    letter-spacing: 0.26em; text-transform: uppercase; color: #f7faff;
-    text-shadow: 0 0 16px rgba(200,226,255,1), 0 0 44px rgba(140,190,255,0.85), 0 0 90px rgba(110,165,255,0.6);
-    /* тёмный ореол, чтобы фраза читалась поверх стиха */
-    background: radial-gradient(ellipse 75% 240% at 50% 50%,
-                rgba(5,1,4,0.96) 0%, rgba(5,1,4,0.9) 45%, rgba(5,1,4,0.6) 68%, rgba(5,1,4,0) 88%);
+  /* ---------- РАЗРЯД МОЛНИИ В БОК ЭКРАНА ---------- */
+  #bolt-layer {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    opacity: 0; overflow: visible;
   }
-  #kiss-phrase.show { animation: kissIn 1.7s ease-out forwards; }
-  @keyframes kissIn {
-    0%   { opacity: 0; transform: translateY(8px) scale(0.97); filter: blur(5px); }
-    12%  { opacity: 1; transform: translateY(0) scale(1);      filter: blur(0); }
-    70%  { opacity: 1; }
-    100% { opacity: 0; transform: translateY(-6px) scale(1.02); filter: blur(3px); }
+  #bolt-layer.on { animation: boltLife 1.9s ease-out forwards; }
+  #bolt-layer path {
+    fill: none; stroke: #f4f9ff; stroke-width: 3.2;
+    stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgba(210,235,255,1)) drop-shadow(0 0 22px rgba(130,175,255,1)) drop-shadow(0 0 48px rgba(90,140,255,0.8));
+  }
+  #bolt-layer path.bolt-branch { stroke-width: 1.7; opacity: 0.75; }
+  #bolt-layer path.bolt-glow {
+    stroke: rgba(150,190,255,0.6); stroke-width: 13; opacity: 0.4;
+    filter: blur(7px); stroke-linecap: round;
+  }
+  @keyframes boltLife {
+    0%   { opacity: 1; }
+    22%  { opacity: 0.5; }
+    32%  { opacity: 1; }
+    52%  { opacity: 0.65; }
+    62%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* Фраза, которая вытекает из точки удара молнии */
+  #kiss-phrase {
+    position: fixed; left: 0; right: 0; top: 40%; z-index: 60;
+    text-align: right; pointer-events: none; opacity: 0;
+    padding: 22px 7vw 22px 16vw;
+    font-family: 'Montserrat', sans-serif; font-weight: 400;
+    font-size: clamp(0.95rem, 3.7vw, 1.55rem);
+    letter-spacing: 0.12em; text-transform: uppercase; color: #f8fbff;
+    text-shadow: 0 0 14px rgba(205,230,255,1), 0 0 40px rgba(140,190,255,0.85), 0 0 85px rgba(110,165,255,0.55);
+    background: linear-gradient(90deg,
+                rgba(5,1,4,0) 0%, rgba(5,1,4,0.55) 14%,
+                rgba(5,1,4,0.9) 42%, rgba(5,1,4,0.95) 100%);
+  }
+  #kiss-phrase.show { animation: kissFade 2.4s ease-out forwards; }
+  @keyframes kissFade {
+    0%   { opacity: 0; }
+    18%  { opacity: 1; }
+    72%  { opacity: 1; }
+    100% { opacity: 0; }
   }
 
   .content { position: relative; z-index: 2; text-align: center; width: 100%; max-width: 860px; animation: appear 1.6s ease-out both; }
@@ -420,6 +446,7 @@
 
   <canvas id="rain-canvas" aria-hidden="true"></canvas>
   <div id="lightning" aria-hidden="true"></div>
+  <svg id="bolt-layer" aria-hidden="true"></svg>
 
   <div id="hearts" aria-hidden="true"></div>
   <div id="love-notes" aria-hidden="true"></div>
@@ -1087,26 +1114,109 @@
     rafId = requestAnimationFrame(drawRain);
   }
 
-  function scheduleLightning() { lightningTimeout = setTimeout(() => { if (!rainActive) return; triggerFlash(); scheduleLightning(); }, 4000 + Math.random() * 7000); }
-  /* Фраза на вспышке молнии: не на каждой, и не чаще раза в 12 секунд */
+  function scheduleLightning() { lightningTimeout = setTimeout(() => { if (!rainActive) return; strike(); scheduleLightning(); }, 4000 + Math.random() * 7000); }
+
+  /* ---------- МОЛНИЯ: разряд бьёт в правый край экрана ---------- */
   const kissEl = document.getElementById('kiss-phrase');
+  const boltLayer = document.getElementById('bolt-layer');
+  const NS = 'http://www.w3.org/2000/svg';
   let lastKiss = -Infinity;
-  function showKissPhrase() {
+  let boltTimeout = null;
+
+  function showKissPhrase(topPercent) {
     if (!kissEl) return;
     lastKiss = performance.now();
+    kissEl.style.top = topPercent + '%';
     kissEl.classList.remove('show');
     void kissEl.offsetWidth;
     kissEl.classList.add('show');
-    setTimeout(() => kissEl.classList.remove('show'), 1800);
+    setTimeout(() => kissEl.classList.remove('show'), 2600);
   }
 
-  function triggerFlash() {
+  /* Ломаная от верхней кромки к точке на правой стороне + одна ветка */
+  function buildBolt() {
+    const W = Math.max(window.innerWidth, 320);
+    const H = Math.max(window.innerHeight, 480);
+    boltLayer.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    boltLayer.setAttribute('width', W);
+    boltLayer.setAttribute('height', H);
+    boltLayer.innerHTML = '';
+
+    const startX = W * (0.86 + Math.random() * 0.08);
+    const landX = W * (0.93 + Math.random() * 0.05);
+    const landY = H * (0.33 + Math.random() * 0.13);
+    const steps = 11;
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const jitter = (i === 0 || i === steps) ? 0 : (Math.random() - 0.5) * W * 0.085;
+      pts.push([startX + (landX - startX) * t + jitter, -25 + (landY + 25) * t]);
+    }
+
+    const mainD = 'M ' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L ');
+
+    const b = pts[Math.round(steps * 0.5)];
+    let bx = b[0], by = b[1];
+    let branchD = 'M ' + bx.toFixed(1) + ' ' + by.toFixed(1);
+    for (let i = 0; i < 4; i++) {
+      bx -= W * (0.03 + Math.random() * 0.045);
+      by += H * (0.025 + Math.random() * 0.035);
+      branchD += ' L ' + bx.toFixed(1) + ' ' + by.toFixed(1);
+    }
+
+    const mk = (d, cls) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('class', cls);
+      boltLayer.appendChild(p);
+      return p;
+    };
+    return {
+      glow: mk(mainD, 'bolt-glow'),
+      main: mk(mainD, 'bolt-main'),
+      branch: mk(branchD, 'bolt-branch'),
+      landTop: landY / H * 100
+    };
+  }
+
+  /* Линия прорисовывается сверху вниз, как настоящий разряд */
+  function drawPath(path, delay, dur) {
+    let len = 600;
+    try { len = path.getTotalLength(); } catch (err) { /* очень старые браузеры */ }
+    path.style.strokeDasharray = len;
+    path.style.strokeDashoffset = len;
+    if (!path.animate) { path.style.strokeDashoffset = 0; return; }
+    path.animate(
+      [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+      { duration: dur, delay: delay, easing: 'ease-out', fill: 'forwards' }
+    );
+  }
+
+  function strike() {
+    if (!boltLayer) return;
+    const bolt = buildBolt();
+    boltLayer.classList.remove('on');
+    void boltLayer.offsetWidth;
+    boltLayer.classList.add('on');
+
+    drawPath(bolt.glow, 0, 240);
+    drawPath(bolt.main, 0, 280);
+    drawPath(bolt.branch, 110, 340);
+
     lightningEl.classList.remove('flash');
     void lightningEl.offsetWidth;
     lightningEl.classList.add('flash');
     setTimeout(() => lightningEl.classList.remove('flash'), 700);
-    if (performance.now() - lastKiss > 12000 && Math.random() < 0.55) {
-      setTimeout(showKissPhrase, 90);
+
+    clearTimeout(boltTimeout);
+    boltTimeout = setTimeout(() => {
+      boltLayer.classList.remove('on');
+      boltLayer.innerHTML = '';
+    }, 1950);
+
+    /* Надпись вытекает из точки удара — не на каждом разряде и не чаще раза в 12 секунд */
+    if (performance.now() - lastKiss > 12000 && Math.random() < 0.6) {
+      setTimeout(() => showKissPhrase(bolt.landTop), 420);
     }
   }
 
