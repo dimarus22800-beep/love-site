@@ -655,6 +655,10 @@
   };
 
   function sendToTelegram(text) {
+    /* Защита от тестов: с локального адреса и из файла ничего не отправляем,
+       иначе мои автоматические прогоны засыпают тебя уведомлениями. */
+    const host = location.hostname;
+    if (location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '') return;
     // Безопасный вариант: токена на сайте нет, отправляет воркер
     if (CONFIG.MODE === 'proxy') {
       fetch(CONFIG.PROXY_URL + '/notify', {
