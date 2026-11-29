@@ -46,7 +46,7 @@
     position: fixed; inset: 0; z-index: 0;
     background-position: center; background-size: cover; background-repeat: no-repeat;
     filter: blur(1.4px) brightness(0.72) saturate(1.1);
-    opacity: 1; transition: opacity 2.6s ease-in-out;
+    opacity: 1; transition: opacity 1.5s ease-in-out;
     transform: scale(1.05);
     animation: bgDrift 26s ease-in-out infinite alternate;
     will-change: opacity, transform;
@@ -1076,18 +1076,18 @@
     const nextIdx = (bgIdx + 1) % bgList.length;
     setTimeout(() => {
       bgBack.style.backgroundImage = 'url("' + bgList[nextIdx] + '")';
-    }, 2800);
+    }, 1700);
   }
 
   if (bgFrontEl && bgBackEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     bgFront.style.backgroundImage = 'url("' + bgList[0] + '")';
     bgBack.style.backgroundImage = 'url("' + bgList[1] + '")';
     bgList.forEach(src => { const im = new Image(); im.src = src; });
-    bgTimer = setInterval(swapBg, 14000);
+    bgTimer = setInterval(swapBg, 9000);
     // на скрытой вкладке не крутим
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { clearInterval(bgTimer); bgTimer = null; }
-      else if (!bgTimer) { bgTimer = setInterval(swapBg, 14000); }
+      else if (!bgTimer) { bgTimer = setInterval(swapBg, 9000); }
     });
   }
 
