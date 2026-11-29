@@ -30,7 +30,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Marck+Script&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <!-- Фон грузим сразу: это первое, что видит человек -->
-<link rel="preload" as="image" href="background.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="bg1.jpg" fetchpriority="high">
 
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -1060,7 +1060,7 @@
   /* ============================================ */
   /* Берём фотографии, которые и так уже на странице —
      ни одного лишнего байта не скачивается. */
-  const bgList = ['background.jpg', 'photo2.jpg', 'photo4.jpg', 'photo5.jpg', 'photo1.jpg', 'photo6.jpg'];
+  const bgList = ['bg1.jpg', 'bg2.jpg', 'bg3.jpg', 'bg4.jpg', 'bg5.jpg', 'bg6.jpg'];
   const bgFrontEl = document.getElementById('bgA');
   const bgBackEl = document.getElementById('bgB');
   let bgFront = bgFrontEl, bgBack = bgBackEl, bgIdx = 1, bgTimer = null;
