@@ -42,8 +42,18 @@
     padding: 40px 20px 100px; position: relative; background: #150510;
   }
 
-  .bg-photo { position: fixed; inset: 0; z-index: 0; background: url("background.jpg") center/cover no-repeat; filter: blur(1px) brightness(0.55) saturate(1.05); transform: scale(1.05); }
-  .bg-overlay { position: fixed; inset: 0; z-index: 0; background: radial-gradient(circle at 50% 30%, rgba(20,5,15,0.25) 0%, rgba(10,3,8,0.8) 100%), linear-gradient(180deg, rgba(15,3,10,0.55) 0%, rgba(10,2,8,0.85) 100%); pointer-events: none; }
+  .bg-photo {
+    position: fixed; inset: 0; z-index: 0;
+    background-position: center; background-size: cover; background-repeat: no-repeat;
+    filter: blur(1.4px) brightness(0.72) saturate(1.1);
+    opacity: 1; transition: opacity 2.6s ease-in-out;
+    transform: scale(1.05);
+    animation: bgDrift 26s ease-in-out infinite alternate;
+    will-change: opacity, transform;
+  }
+  .bg-photo.is-hidden { opacity: 0; }
+  @keyframes bgDrift { from { transform: scale(1.05); } to { transform: scale(1.14); } }
+  .bg-overlay { position: fixed; inset: 0; z-index: 0; background: radial-gradient(circle at 50% 30%, rgba(20,5,15,0.2) 0%, rgba(10,3,8,0.72) 100%), linear-gradient(180deg, rgba(15,3,10,0.45) 0%, rgba(10,2,8,0.78) 100%); pointer-events: none; }
 
   #rain-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
   #rain-canvas.active { opacity: 1; }
@@ -441,7 +451,8 @@
     <span class="music-label">Включить музыку</span>
   </button>
 
-  <div class="bg-photo" aria-hidden="true"></div>
+  <div class="bg-photo" id="bgA" aria-hidden="true"></div>
+  <div class="bg-photo is-hidden" id="bgB" aria-hidden="true"></div>
   <div class="bg-overlay" aria-hidden="true"></div>
 
   <canvas id="rain-canvas" aria-hidden="true"></canvas>
@@ -1042,6 +1053,42 @@
       const seconds = Math.floor((distance % (1000 * 60)) / 1000);
       countdownEl.innerHTML = `${days} дн. ${hours} ч. ${minutes} мин. ${seconds} сек.`;
     }, 1000);
+  }
+
+  /* ============================================ */
+  /* ============ ПЛАВНАЯ СМЕНА ФОНА ============ */
+  /* ============================================ */
+  /* Берём фотографии, которые и так уже на странице —
+     ни одного лишнего байта не скачивается. */
+  const bgList = ['background.jpg', 'photo2.jpg', 'photo4.jpg', 'photo5.jpg', 'photo1.jpg', 'photo6.jpg'];
+  const bgFrontEl = document.getElementById('bgA');
+  const bgBackEl = document.getElementById('bgB');
+  let bgFront = bgFrontEl, bgBack = bgBackEl, bgIdx = 1, bgTimer = null;
+
+  function swapBg() {
+    if (document.hidden || !bgBack) return;
+    // показываем то, что уже лежит в скрытом слое
+    bgBack.classList.remove('is-hidden');
+    bgFront.classList.add('is-hidden');
+    const t = bgFront; bgFront = bgBack; bgBack = t;
+    bgIdx = (bgIdx + 1) % bgList.length;
+    // следующую картинку кладём в ставший невидимым слой — уже после растворения
+    const nextIdx = (bgIdx + 1) % bgList.length;
+    setTimeout(() => {
+      bgBack.style.backgroundImage = 'url("' + bgList[nextIdx] + '")';
+    }, 2800);
+  }
+
+  if (bgFrontEl && bgBackEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    bgFront.style.backgroundImage = 'url("' + bgList[0] + '")';
+    bgBack.style.backgroundImage = 'url("' + bgList[1] + '")';
+    bgList.forEach(src => { const im = new Image(); im.src = src; });
+    bgTimer = setInterval(swapBg, 14000);
+    // на скрытой вкладке не крутим
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { clearInterval(bgTimer); bgTimer = null; }
+      else if (!bgTimer) { bgTimer = setInterval(swapBg, 14000); }
+    });
   }
 
   /* ============================================ */
