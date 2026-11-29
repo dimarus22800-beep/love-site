@@ -59,6 +59,26 @@
   .love-note { position: absolute; font-family: 'Marck Script', cursive; font-size: calc(clamp(1rem, 3.2vw, 1.7rem) * var(--scale, 1)); color: #ffe0ea; white-space: nowrap; text-shadow: 0 0 10px rgba(255,90,140,0.95), 0 0 26px rgba(255,50,110,0.6), 0 0 50px rgba(255,40,100,0.3); opacity: 0; will-change: opacity, transform; animation: loveFade var(--dur, 8s) ease-in-out forwards; user-select: none; }
   @keyframes loveFade { 0% { opacity: 0; transform: translateY(10px) scale(0.94); } 20% { opacity: 1; transform: translateY(0) scale(1); } 75% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-12px) scale(1.03); } }
 
+  /* Фраза, которая проявляется на вспышке молнии */
+  #kiss-phrase {
+    position: fixed; left: 0; right: 0; top: 36%; z-index: 3;
+    text-align: center; pointer-events: none; opacity: 0; padding: 26px 16px;
+    font-family: 'Montserrat', sans-serif; font-weight: 400;
+    font-size: clamp(1rem, 4.4vw, 1.8rem);
+    letter-spacing: 0.26em; text-transform: uppercase; color: #f7faff;
+    text-shadow: 0 0 16px rgba(200,226,255,1), 0 0 44px rgba(140,190,255,0.85), 0 0 90px rgba(110,165,255,0.6);
+    /* тёмный ореол, чтобы фраза читалась поверх стиха */
+    background: radial-gradient(ellipse 75% 240% at 50% 50%,
+                rgba(5,1,4,0.96) 0%, rgba(5,1,4,0.9) 45%, rgba(5,1,4,0.6) 68%, rgba(5,1,4,0) 88%);
+  }
+  #kiss-phrase.show { animation: kissIn 1.7s ease-out forwards; }
+  @keyframes kissIn {
+    0%   { opacity: 0; transform: translateY(8px) scale(0.97); filter: blur(5px); }
+    12%  { opacity: 1; transform: translateY(0) scale(1);      filter: blur(0); }
+    70%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-6px) scale(1.02); filter: blur(3px); }
+  }
+
   .content { position: relative; z-index: 2; text-align: center; width: 100%; max-width: 860px; animation: appear 1.6s ease-out both; }
   @keyframes appear { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -96,6 +116,23 @@
   /* ========================================== */
   /* ============ ГАЛЕРЕЯ С 3D-ФЛИПОМ ========= */
   /* ========================================== */
+
+  /* Подсказка над галереей: «нажми на фото» */
+  .gallery-hint {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-family: 'Montserrat', sans-serif;
+    margin: 0 auto clamp(18px, 3vw, 26px); max-width: 520px; padding: 0 12px;
+    text-shadow: 0 0 12px rgba(255,90,140,0.6);
+    animation: hintBreathe 2.6s ease-in-out infinite;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .gallery-hint .gl-1 { font-size: clamp(0.78rem, 2.7vw, 0.95rem); letter-spacing: 0.16em; text-transform: uppercase; color: #ffdde9; }
+  .gallery-hint .gl-2 { font-family: 'Caveat', cursive; font-size: clamp(1.05rem, 3.6vw, 1.3rem); color: #ffb3c9; letter-spacing: 0.02em; }
+  .gallery-hint .tap { animation: tapNudge 1.4s ease-in-out infinite; display: inline-block; }
+  .gallery-hint.hidden { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+  @keyframes hintBreathe { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.95; } }
+  @keyframes tapNudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
   .gallery {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -369,7 +406,7 @@
 </head>
 <body>
 
-  <audio id="bgMusic" loop preload="auto">
+  <audio id="bgMusic" loop preload="none">
     <source src="music.mp3" type="audio/mpeg">
   </audio>
 
@@ -386,6 +423,7 @@
 
   <div id="hearts" aria-hidden="true"></div>
   <div id="love-notes" aria-hidden="true"></div>
+  <div id="kiss-phrase" aria-hidden="true">I want to kiss you</div>
 
   <main class="content">
     <h1>Софья и Влад</h1>
@@ -421,10 +459,14 @@
     </section>
 
     <!-- ГАЛЕРЕЯ С ФЛИПОМ -->
+    <p class="gallery-hint" id="galleryHint">
+      <span class="gl-1">Нажми на фото <span class="tap">👆</span></span>
+      <span class="gl-2">оно кое-что тебе скажет</span>
+    </p>
     <section class="gallery">
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 1, нажми чтобы перевернуть">
         <div class="photo-inner">
-          <div class="photo-front"><img src="photo1.jpg" alt="Фото 1" loading="lazy" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-front"><img src="photo1.jpg" alt="Фото 1" decoding="async" width="1000" height="1250"></div>
           <div class="photo-back">
             <p>Ты самая красивая ❤️</p>
             <span class="heart-icon">💖</span>
@@ -433,7 +475,7 @@
       </figure>
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 2, нажми чтобы перевернуть">
         <div class="photo-inner">
-          <div class="photo-front"><img src="photo2.jpg" alt="Фото 2" loading="lazy" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-front"><img src="photo2.jpg" alt="Фото 2" decoding="async" width="1000" height="1250"></div>
           <div class="photo-back">
             <p>Люблю твою улыбку 😍</p>
             <span class="heart-icon">💖</span>
@@ -442,7 +484,7 @@
       </figure>
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 3, нажми чтобы перевернуть">
         <div class="photo-inner">
-          <div class="photo-front"><img src="photo3.jpg" alt="Фото 3" loading="lazy" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-front"><img src="photo3.jpg" alt="Фото 3" decoding="async" width="1000" height="1250"></div>
           <div class="photo-back">
             <p>Мой любимый момент ✨</p>
             <span class="heart-icon">💖</span>
@@ -451,7 +493,7 @@
       </figure>
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 4, нажми чтобы перевернуть">
         <div class="photo-inner">
-          <div class="photo-front"><img src="photo4.jpg" alt="Фото 4" loading="lazy" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-front"><img src="photo4.jpg" alt="Фото 4" decoding="async" width="1000" height="1250"></div>
           <div class="photo-back">
             <p>С тобой всегда тепло ☀️</p>
             <span class="heart-icon">💖</span>
@@ -460,7 +502,7 @@
       </figure>
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 5, нажми чтобы перевернуть">
         <div class="photo-inner">
-          <div class="photo-front"><img src="photo5.jpg" alt="Фото 5" loading="lazy" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-front"><img src="photo5.jpg" alt="Фото 5" decoding="async" width="1000" height="1250"></div>
           <div class="photo-back">
             <p>Ты — моё всё 🌍</p>
             <span class="heart-icon">💖</span>
@@ -469,7 +511,7 @@
       </figure>
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 6, нажми чтобы перевернуть">
         <div class="photo-inner">
-          <div class="photo-front"><img src="photo6.jpg" alt="Фото 6" loading="lazy" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-front"><img src="photo6.jpg" alt="Фото 6" decoding="async" width="1000" height="1250"></div>
           <div class="photo-back">
             <p>Навсегда твой 💍</p>
             <span class="heart-icon">💖</span>
@@ -546,10 +588,20 @@
   /* ============================================ */
   /* ============ ЛОГИКА ФЛИПА ФОТО ============= */
   /* ============================================ */
+  const galleryHint = document.getElementById('galleryHint');
+  let hintHidden = false;
+  function hideGalleryHint() {
+    if (hintHidden || !galleryHint) return;
+    hintHidden = true;
+    galleryHint.classList.add('hidden');
+    setTimeout(() => { if (galleryHint.parentNode) galleryHint.remove(); }, 800);
+  }
+
   document.querySelectorAll('.photo').forEach(photo => {
     const toggle = () => {
       const isFlipped = photo.classList.toggle('flipped');
       photo.setAttribute('aria-pressed', isFlipped ? 'true' : 'false');
+      if (isFlipped) hideGalleryHint();
     };
     photo.addEventListener('click', toggle);
     photo.addEventListener('keydown', (e) => {
@@ -661,9 +713,19 @@
     if (!userMuted) startMusic();
   });
 
-  /* Пробуем включить сразу, не дожидаясь действий. */
-  startMusic();
-  window.addEventListener('load', () => { if (audio.paused) startMusic(); });
+  /* Музыку не качаем наперегонки с фото: сначала грузится страница,
+     и только после этого трек спокойно догружается в фоне.
+     К первому касанию он уже готов и играет мгновенно. */
+  function warmUpAudio() {
+    if (audio.preload === 'auto') return;
+    audio.preload = 'auto';
+    try { audio.load(); } catch (err) { /* очень старые браузеры */ }
+  }
+  if (document.readyState === 'complete') setTimeout(warmUpAudio, 300);
+  else window.addEventListener('load', () => setTimeout(warmUpAudio, 300));
+
+  /* Автозапуск браузеры всё равно блокируют — сразу готовим реакцию на действие. */
+  armGestures();
 
   /* ============================================ */
   /* ============ КНОПКИ ДА / НЕТ =============== */
@@ -1026,7 +1088,27 @@
   }
 
   function scheduleLightning() { lightningTimeout = setTimeout(() => { if (!rainActive) return; triggerFlash(); scheduleLightning(); }, 4000 + Math.random() * 7000); }
-  function triggerFlash() { lightningEl.classList.remove('flash'); void lightningEl.offsetWidth; lightningEl.classList.add('flash'); setTimeout(() => lightningEl.classList.remove('flash'), 700); }
+  /* Фраза на вспышке молнии: не на каждой, и не чаще раза в 12 секунд */
+  const kissEl = document.getElementById('kiss-phrase');
+  let lastKiss = -Infinity;
+  function showKissPhrase() {
+    if (!kissEl) return;
+    lastKiss = performance.now();
+    kissEl.classList.remove('show');
+    void kissEl.offsetWidth;
+    kissEl.classList.add('show');
+    setTimeout(() => kissEl.classList.remove('show'), 1800);
+  }
+
+  function triggerFlash() {
+    lightningEl.classList.remove('flash');
+    void lightningEl.offsetWidth;
+    lightningEl.classList.add('flash');
+    setTimeout(() => lightningEl.classList.remove('flash'), 700);
+    if (performance.now() - lastKiss > 12000 && Math.random() < 0.55) {
+      setTimeout(showKissPhrase, 90);
+    }
+  }
 
   function startRain() {
     if (rainActive) return;
