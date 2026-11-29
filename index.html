@@ -355,6 +355,18 @@
   }
   .restaurant-btn:hover { background: rgba(255, 46, 99, 0.15); border-color: #ff5c8a; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 46, 99, 0.3); }
 
+  /* Домик — отдельный акцент, чтобы выделялся среди ресторанов */
+  .restaurant-btn--home {
+    background: linear-gradient(135deg, rgba(255, 46, 99, 0.22), rgba(255, 92, 138, 0.1));
+    border-color: rgba(255, 140, 175, 0.75);
+    flex-direction: column; gap: 2px; line-height: 1.3;
+  }
+  .restaurant-btn--home .restaurant-sub {
+    font-family: 'Caveat', cursive; font-size: 1.15rem; font-weight: 400;
+    color: #ffb3c9; letter-spacing: 0.02em;
+  }
+  .restaurant-btn--home:hover { background: linear-gradient(135deg, rgba(255, 46, 99, 0.35), rgba(255, 92, 138, 0.18)); }
+
   /* Стили для Билета */
   .certificate {
     background: repeating-linear-gradient(45deg, rgba(255,46,99,0.05), rgba(255,46,99,0.05) 10px, transparent 10px, transparent 20px), rgba(0,0,0,0.4);
@@ -1011,15 +1023,51 @@
         <button class="restaurant-btn" data-val="Кубрик">🍔 Кубрик</button>
         <button class="restaurant-btn" data-val="Касса">🍷 Касса</button>
         <button class="restaurant-btn" data-val="Краснодар Фуд Маркет">🥙 Краснодар Фуд Маркет</button>
+        <button class="restaurant-btn restaurant-btn--home" data-val="Коттеджный домик">
+          🏡 Коттеджный домик<br><span class="restaurant-sub">с уютной атмосферой</span>
+        </button>
       </div>
     `;
 
     modalContent.querySelectorAll('.restaurant-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         choiceRestaurant = btn.getAttribute('data-val');
-        sendToTelegram(`🍽 Софья выбрала ресторан: ${choiceRestaurant}`);
-        showFirstCourseStep();
+        sendToTelegram(`🍽 Софья выбрала: ${choiceRestaurant}`);
+        if (choiceRestaurant === 'Коттеджный домик') {
+          showHouseMenuStep();     // дома меню другое
+        } else {
+          showFirstCourseStep();
+        }
       });
+    });
+  }
+
+  /* ============================================ */
+  /* ============ ДОМИК: МЕНЮ =================== */
+  /* ============================================ */
+  function showHouseMenuStep() {
+    modalContent.innerHTML = `
+      <h3>Домик так домик 🏡<br><span style="font-size: 1.2rem; color: #ff8fa3;">Что закажем?</span></h3>
+      <div class="restaurant-list">
+        <button class="restaurant-btn house-dish" data-val="Карбонара">🍝 Карбонара</button>
+        <button class="restaurant-btn house-dish" data-val="Суши">🍣 Суши</button>
+        <button class="restaurant-btn house-dish" data-val="Пицца">🍕 Пицца</button>
+        <button class="restaurant-btn house-dish" data-val="Домашние пельмени">🥟 Домашние пельмени</button>
+        <button class="restaurant-btn custom-btn" data-target="house">✍️ Свой ответ</button>
+      </div>
+    `;
+
+    modalContent.querySelectorAll('.house-dish').forEach(btn => {
+      btn.addEventListener('click', () => {
+        choiceDish1 = btn.getAttribute('data-val');
+        choiceDish2 = '';                       // здесь одно блюдо, а не два
+        sendToTelegram(`🏡 В домике выбрала: ${choiceDish1}`);
+        showFinalStep();
+      });
+    });
+
+    modalContent.querySelector('.custom-btn').addEventListener('click', () => {
+      showCustomInputStep('house');
     });
   }
 
@@ -1082,7 +1130,8 @@
   /* ============================================ */
   function showCustomInputStep(target) {
     const isFirst = target === 'first';
-    const title = isFirst ? 'Что на первое?' : 'А что на второе?';
+    const isHouse = target === 'house';
+    const title = isHouse ? 'Что закажем?' : (isFirst ? 'Что на первое?' : 'А что на второе?');
 
     modalContent.innerHTML = `
       <h3>${title}</h3>
@@ -1097,7 +1146,12 @@
         return;
       }
 
-      if (isFirst) {
+      if (isHouse) {
+        choiceDish1 = input;
+        choiceDish2 = '';
+        sendToTelegram(`🏡 В домике (свой вариант): ${choiceDish1}`);
+        showFinalStep();
+      } else if (isFirst) {
         choiceDish1 = input;
         sendToTelegram(`🥣 Первое блюдо (свой вариант): ${choiceDish1}`);
         showSecondCourseStep();
@@ -1113,15 +1167,19 @@
   /* ============ ФИНАЛ: БИЛЕТ И ТАЙМЕР ========= */
   /* ============================================ */
   function showFinalStep() {
-    sendToTelegram(`🎊 Полный заказ собран!\n🍽 Ресторан: ${choiceRestaurant}\n🥣 1-е: ${choiceDish1}\n🍝 2-е: ${choiceDish2}`);
+    /* В домике блюдо одно, в ресторане два — собираем меню как есть */
+    const menuText = choiceDish2 ? `${choiceDish1}, ${choiceDish2}` : choiceDish1;
+    const placeLabel = choiceRestaurant === 'Коттеджный домик' ? 'Место' : 'Ресторан';
+
+    sendToTelegram(`🎊 Заказ собран!\n📍 ${placeLabel}: ${choiceRestaurant}\n🍽 Меню: ${menuText}\n📅 ${choiceDate}`);
 
     modalContent.innerHTML = `
       <div class="certificate">
         <h3>Билет на свидание</h3>
         <div class="cert-row"><span>Кавалер:</span> <b>Влад</b></div>
         <div class="cert-row"><span>Дама:</span> <b>Софья</b></div>
-        <div class="cert-row"><span>Ресторан:</span> <b>${choiceRestaurant}</b></div>
-        <div class="cert-row"><span>Меню:</span> <b>${choiceDish1}, ${choiceDish2}</b></div>
+        <div class="cert-row"><span>${placeLabel}:</span> <b>${choiceRestaurant}</b></div>
+        <div class="cert-row"><span>Меню:</span> <b>${menuText}</b></div>
         <div class="cert-row"><span>Дата:</span> <b>${choiceDate}</b></div>
 
         <div class="timer-box">
@@ -1158,7 +1216,7 @@
         `DTSTART:${formatICSDate(choiceDateObj)}`,
         `DTEND:${formatICSDate(endDateObj)}`,
         `SUMMARY:Свидание с Софьей ❤️`,
-        `DESCRIPTION:Ресторан: ${choiceRestaurant}. Меню: ${choiceDish1}, ${choiceDish2}.`,
+        `DESCRIPTION:${choiceRestaurant}. Меню: ${menuText}.`,
         'END:VEVENT', 'END:VCALENDAR'
       ].join('\r\n');
 
