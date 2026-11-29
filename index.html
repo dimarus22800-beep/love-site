@@ -438,6 +438,53 @@
     #rain-canvas, #lightning, #hearts, #love-notes { display: none !important; }
     .love-note, .heart { display: none !important; }
   }
+  /* ============================================ */
+  /* ============ ГЛИТЧ ПЕРЕД ФИНАЛОМ =========== */
+  /* ============================================ */
+  #glitch {
+    position: fixed; inset: 0; z-index: 190; pointer-events: none;
+    display: none; overflow: hidden;
+  }
+  #glitch.on { display: block; }
+  #glitch::after {
+    content: ""; position: absolute; inset: 0; z-index: 3;
+    background: repeating-linear-gradient(0deg,
+      rgba(255,255,255,0.07) 0 1px, rgba(0,0,0,0) 1px 3px,
+      rgba(0,0,0,0.12) 3px 4px, rgba(0,0,0,0) 4px 7px);
+    mix-blend-mode: overlay;
+  }
+  #glitch.black::before {
+    content: ""; position: absolute; inset: 0; z-index: 6;
+    background: #000; animation: glitchBlack 0.55s linear forwards;
+  }
+  @keyframes glitchBlack { from { opacity: 0; } to { opacity: 1; } }
+  #glitch-noise {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0.32; mix-blend-mode: screen; image-rendering: pixelated;
+  }
+  .glitch-slice { position: absolute; left: -6%; right: -6%; will-change: transform; }
+
+  body.glitching .content > *,
+  body.glitching .modal-content {
+    animation: glitchShake 0.16s steps(2, end) infinite;
+  }
+  @keyframes glitchShake {
+    0%   { transform: translate(0, 0) skewX(0deg); filter: none; }
+    25%  { transform: translate(-9px, 3px) skewX(1.6deg); filter: hue-rotate(28deg) saturate(1.7) contrast(1.2); }
+    50%  { transform: translate(7px, -4px) skewX(-1.2deg); filter: hue-rotate(-22deg) saturate(1.5) contrast(1.15); }
+    75%  { transform: translate(-4px, 2px) skewX(0.8deg); filter: hue-rotate(12deg) saturate(1.4); }
+    100% { transform: translate(0, 0) skewX(0deg); filter: none; }
+  }
+
+  /* ФИНАЛЬНОЕ ВИДЕО */
+  #finale {
+    position: fixed; inset: 0; z-index: 200;
+    background: #000; display: none; align-items: center; justify-content: center;
+  }
+  #finale.on { display: flex; animation: finaleIn 0.4s ease-out; }
+  @keyframes finaleIn { from { opacity: 0; } to { opacity: 1; } }
+  #finale video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+
 </style>
 </head>
 <body>
@@ -571,6 +618,19 @@
   <div class="modal-overlay" id="dateModal" role="dialog" aria-modal="true" aria-label="Детали свидания">
     <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">×</button>
     <div class="modal-content" id="modalContent"></div>
+  </div>
+
+  <!-- ГЛИТЧ: экран ломается перед финальным видео -->
+  <div id="glitch" aria-hidden="true">
+    <div id="glitch-slices"></div>
+    <canvas id="glitch-noise"></canvas>
+  </div>
+
+  <!-- ФИНАЛЬНОЕ ВИДЕО на весь экран -->
+  <div id="finale" aria-hidden="true">
+    <video id="finaleVideo" playsinline preload="none" poster="finale-poster.jpg">
+      <source src="finale.mp4" type="video/mp4">
+    </video>
   </div>
 
 <script>
@@ -904,6 +964,11 @@
     proposalSection.style.display = 'none';
     openModal();
     sendToTelegram("❤️ ОНА НАЖАЛА 'ДА'! Ждет окно выбора даты.");
+    /* Сразу начинаем тихо качать финальное видео — пока она выбирает дату
+       и еду, файл успеет загрузиться, и эффект не будет ждать. */
+    try {
+      if (finaleVideo) { finaleVideo.preload = 'auto'; finaleVideo.load(); }
+    } catch (err) {}
     showDateStep();
   });
 
@@ -1070,6 +1135,12 @@
 
     startCountdown();
 
+    /* Билет собран. Даём ей прочитать его и через пару секунд ломаем экран. */
+    if (!finaleScheduled) {
+      finaleScheduled = true;
+      setTimeout(() => { try { runGlitch(); } catch (err) {} }, 2800);
+    }
+
     // Кнопка Календаря
     document.getElementById('btnCalendar').addEventListener('click', () => {
       if (!choiceDateObj) return;
@@ -1093,6 +1164,102 @@
       a.href = url; a.download = 'date_with_sonya.ics';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    });
+  }
+
+  /* ============================================ */
+  /* ============ ГЛИТЧ И ФИНАЛЬНОЕ ВИДЕО ======= */
+  /* ============================================ */
+  const glitchEl = document.getElementById('glitch');
+  const slicesEl = document.getElementById('glitch-slices');
+  const noiseCanvas = document.getElementById('glitch-noise');
+  const finaleEl = document.getElementById('finale');
+  const finaleVideo = document.getElementById('finaleVideo');
+  let noiseTimer = null;
+  let sliceTimer = null;
+  let finaleScheduled = false;
+
+  function makeSlices() {
+    if (!slicesEl) return;
+    slicesEl.innerHTML = '';
+    for (let i = 0; i < 11; i++) {
+      const d = document.createElement('div');
+      d.className = 'glitch-slice';
+      d.style.top = (Math.random() * 100) + '%';
+      d.style.height = (2 + Math.random() * 34) + 'px';
+      const r = Math.random();
+      d.style.background = r < 0.34 ? 'rgba(255,40,85,0.75)'
+                          : r < 0.62 ? 'rgba(30,225,255,0.7)'
+                          : r < 0.85 ? 'rgba(255,255,255,0.85)'
+                          : 'rgba(0,0,0,0.9)';
+      d.style.transform = 'translateX(' + (Math.random() * 110 - 55).toFixed(0) + 'px)';
+      d.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+      d.style.mixBlendMode = r < 0.85 ? 'screen' : 'multiply';
+      slicesEl.appendChild(d);
+    }
+  }
+
+  function startNoise() {
+    if (!noiseCanvas) return;
+    const ctx = noiseCanvas.getContext('2d');
+    noiseCanvas.width = 90;
+    noiseCanvas.height = 160;
+    noiseTimer = setInterval(() => {
+      const img = ctx.createImageData(90, 160);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      // рваный шум: смещение и растяжение полосами, а не ровная «снежная» пелена
+      const shift = (Math.random() * 90 - 45).toFixed(0);
+      const stretch = (0.5 + Math.random() * 1.3).toFixed(2);
+      noiseCanvas.style.transform = 'translateY(' + shift + 'px) scaleY(' + stretch + ')';
+      noiseCanvas.style.opacity = (0.06 + Math.random() * 0.34).toFixed(2);
+    }, 45);
+  }
+
+  function stopGlitchFx() {
+    clearInterval(noiseTimer); noiseTimer = null;
+    clearInterval(sliceTimer); sliceTimer = null;
+  }
+
+  function playFinale() {
+    if (!finaleEl || !finaleVideo) return;
+    finaleEl.classList.add('on');
+    try { audio.pause(); } catch (err) { /* музыки может не быть */ }
+    try {
+      finaleVideo.currentTime = 0;
+      const p = finaleVideo.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (err) { /* автозапуск запрещён — останется постер */ }
+  }
+
+  /* Билет собрался → экран ломается → чёрный → видео */
+  function runGlitch() {
+    if (!glitchEl) return;
+    document.body.classList.add('glitching');
+    glitchEl.classList.add('on');
+    makeSlices();
+    startNoise();
+    sliceTimer = setInterval(makeSlices, 65);
+
+    setTimeout(() => {
+      stopGlitchFx();
+      glitchEl.classList.add('black');      // уходим в чёрный
+    }, 1500);
+
+    setTimeout(() => {
+      document.body.classList.remove('glitching');
+      glitchEl.classList.remove('on');
+      glitchEl.classList.remove('black');
+      playFinale();
+    }, 2050);
+  }
+
+  if (finaleVideo) {
+    finaleVideo.addEventListener('ended', () => {
+      if (finaleEl) finaleEl.classList.remove('on');
     });
   }
 
