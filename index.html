@@ -496,6 +496,60 @@
     100% { transform: translate(0, 0) skewX(0deg); filter: none; }
   }
 
+  /* ============================================ */
+  /* ======= СБОР ДАТЫ ПО ФОТОГРАФИЯМ =========== */
+  /* ============================================ */
+  .photo-num {
+    position: absolute; top: 8px; right: 10px; z-index: 5;
+    font-family: 'Montserrat', sans-serif; font-weight: 600;
+    font-size: clamp(1.15rem, 4.4vw, 1.7rem); color: #fff;
+    text-shadow: 0 0 10px rgba(255,60,120,0.95), 0 2px 6px rgba(0,0,0,0.85);
+    opacity: 0; transform: scale(0.5); pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  body.puzzle .photo-num { opacity: 1; transform: scale(1); }
+
+  #puzzle-bar {
+    display: none; text-align: center;
+    margin: 0 auto clamp(18px, 3vw, 26px); max-width: 520px; padding: 0 12px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  body.puzzle #puzzle-bar { display: block; }
+  #puzzle-bar .pz-title {
+    font-size: clamp(0.72rem, 2.5vw, 0.86rem); letter-spacing: 0.12em;
+    text-transform: uppercase; color: #ffdde9; opacity: 0.9; margin-bottom: 8px;
+  }
+  #puzzle-bar .pz-code {
+    font-size: clamp(1.5rem, 6.4vw, 2.1rem); letter-spacing: 0.1em; color: #fff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 18px rgba(255,80,130,0.85), 0 0 40px rgba(255,40,100,0.5);
+  }
+  #puzzle-bar.wrong .pz-code { color: #ff6b8a; animation: pzWrong 0.4s ease; }
+  @keyframes pzWrong {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-9px); }
+    75% { transform: translateX(9px); }
+  }
+
+  #secret {
+    position: fixed; inset: 0; z-index: 300; display: none;
+    align-items: center; justify-content: center; padding: 22px;
+    background: rgba(6,2,5,0.93);
+    -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  }
+  #secret.on { display: flex; animation: finaleIn 0.5s ease-out; }
+  #secret .secret-card { max-width: 420px; width: 100%; text-align: center; }
+  #secret img {
+    width: 100%; border-radius: 16px; display: block;
+    border: 1px solid rgba(255,140,175,0.5);
+    box-shadow: 0 22px 60px rgba(0,0,0,0.75), 0 0 80px rgba(255,60,120,0.35);
+  }
+  #secret p {
+    font-family: 'Caveat', cursive; font-size: clamp(1.5rem, 5.6vw, 2.1rem);
+    color: #ffdde9; margin-top: 16px; line-height: 1.25;
+    text-shadow: 0 0 16px rgba(255,90,140,0.85);
+  }
+
   /* ФИНАЛЬНОЕ ВИДЕО */
   #finale {
     position: fixed; inset: 0; z-index: 200;
@@ -568,6 +622,11 @@
       <span class="gl-1">Нажми на фото <span class="tap">👆</span></span>
       <span class="gl-2">оно кое-что тебе скажет</span>
     </p>
+    <div id="puzzle-bar">
+      <div class="pz-title">Собери дату по цифрам — нажми на фото по порядку</div>
+      <div class="pz-code" id="pz-code">__.__.____</div>
+    </div>
+
     <section class="gallery">
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 1, нажми чтобы перевернуть">
         <div class="photo-inner">
@@ -577,6 +636,7 @@
             <span class="heart-icon">💖</span>
           </div>
         </div>
+        <span class="photo-num"></span>
       </figure>
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 2, нажми чтобы перевернуть">
         <div class="photo-inner">
@@ -586,6 +646,7 @@
             <span class="heart-icon">💖</span>
           </div>
         </div>
+        <span class="photo-num"></span>
       </figure>
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 3, нажми чтобы перевернуть">
         <div class="photo-inner">
@@ -595,6 +656,7 @@
             <span class="heart-icon">💖</span>
           </div>
         </div>
+        <span class="photo-num"></span>
       </figure>
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 4, нажми чтобы перевернуть">
         <div class="photo-inner">
@@ -604,6 +666,7 @@
             <span class="heart-icon">💖</span>
           </div>
         </div>
+        <span class="photo-num"></span>
       </figure>
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 5, нажми чтобы перевернуть">
         <div class="photo-inner">
@@ -613,15 +676,17 @@
             <span class="heart-icon">💖</span>
           </div>
         </div>
+        <span class="photo-num"></span>
       </figure>
       <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 6, нажми чтобы перевернуть">
         <div class="photo-inner">
           <div class="photo-front"><img src="photo6.jpg" alt="Фото 6" decoding="async" width="1000" height="1250"></div>
           <div class="photo-back">
-            <p class="long">Тот самый поцелуй в гроте, ты очень стеснялась, а я кайфовал с миллиметра тебя ❤</p>
+            <p class="long">Тот самый поцелуй в гроте, ты очень стеснялась, а я кайфовал с каждого миллиметра тебя ❤</p>
             <span class="heart-icon">💖</span>
           </div>
         </div>
+        <span class="photo-num"></span>
       </figure>
     </section>
 
@@ -638,6 +703,14 @@
   <div class="modal-overlay" id="dateModal" role="dialog" aria-modal="true" aria-label="Детали свидания">
     <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">×</button>
     <div class="modal-content" id="modalContent"></div>
+  </div>
+
+  <!-- СЕКРЕТНОЕ ФОТО: открывается, когда собрана дата -->
+  <div id="secret" aria-hidden="true">
+    <div class="secret-card">
+      <img src="secret.jpg" alt="Соня на шее">
+      <p>Можно ты ещё раз посидишь у меня на шее 😂</p>
+    </div>
   </div>
 
   <!-- ГЛИТЧ: экран ломается перед финальным видео -->
@@ -774,8 +847,10 @@
     }
   }
 
-  document.querySelectorAll('.photo').forEach(photo => {
+  document.querySelectorAll('.photo').forEach((photo, index) => {
     const toggle = () => {
+      // в режиме загадки тап собирает дату, а не переворачивает
+      if (puzzleActive) { onPhotoTap(index); return; }
       const isFlipped = photo.classList.toggle('flipped');
       photo.setAttribute('aria-pressed', isFlipped ? 'true' : 'false');
       playFlipClick(isFlipped);
@@ -850,6 +925,7 @@
   function pauseMusicSmoothly() {
     if (audio.paused) return;
     fadeMusic(0, 0.7);
+    setMusicUI(false);
     setTimeout(() => { if (audio.volume === 0 || musicGain) { try { audio.pause(); } catch (err) {} } }, 760);
   }
 
@@ -1297,6 +1373,80 @@
   }
 
   /* ============================================ */
+  /* ======= ЗАГАДКА: СБОР ДАТЫ ПО ФОТО ========= */
+  /* ============================================ */
+  /* Цифра на каждой фотографии (по порядку на сайте) */
+  const PHOTO_NUMS = ['2', '29', '0', '2', '01', '6'];
+  /* Правильный порядок нажатий: 2-е, 5-е, 1-е, 3-е, 4-е, 6-е фото */
+  const PUZZLE_ORDER = [1, 4, 0, 2, 3, 5];
+  const PUZZLE_CODE = PUZZLE_ORDER.map(i => PHOTO_NUMS[i]).join('');   // 29012026
+
+  let puzzleActive = false;
+  let puzzleInput = '';
+  let puzzleSolved = false;
+
+  const puzzleBar = document.getElementById('puzzle-bar');
+  const puzzleCodeEl = document.getElementById('pz-code');
+  const secretEl = document.getElementById('secret');
+
+  /* Цифры проставляем из массива, чтобы не путаться в разметке */
+  document.querySelectorAll('.photo-num').forEach((el, i) => {
+    el.textContent = PHOTO_NUMS[i] || '';
+  });
+
+  function renderPuzzle() {
+    if (!puzzleCodeEl) return;
+    const mask = 'DD.MM.YYYY';
+    let out = '';
+    let d = 0;
+    for (const ch of mask) {
+      if (ch === '.') { out += puzzleInput.length > d ? '.' : '.'; }
+      else { out += (d < puzzleInput.length ? puzzleInput[d] : '_'); d++; }
+    }
+    puzzleCodeEl.textContent = out;
+  }
+
+  function startPuzzle() {
+    if (puzzleSolved) return;
+    puzzleActive = true;
+    puzzleInput = '';
+    document.body.classList.add('puzzle');
+    renderPuzzle();
+  }
+
+  function onPhotoTap(index) {
+    if (!puzzleActive) return;
+    const next = puzzleInput + (PHOTO_NUMS[index] || '');
+    if (!PUZZLE_CODE.startsWith(next)) {
+      // ошибка — обнуляем и показываем, что не так
+      puzzleInput = '';
+      renderPuzzle();
+      if (puzzleBar) {
+        puzzleBar.classList.add('wrong');
+        setTimeout(() => puzzleBar.classList.remove('wrong'), 450);
+      }
+      return;
+    }
+    puzzleInput = next;
+    renderPuzzle();
+    if (puzzleInput === PUZZLE_CODE) solvePuzzle();
+  }
+
+  function solvePuzzle() {
+    puzzleSolved = true;
+    puzzleActive = false;
+    document.body.classList.remove('puzzle');
+    if (secretEl) secretEl.classList.add('on');
+    try {
+      if (!userMuted) startMusic();
+    } catch (err) {}
+  }
+
+  if (secretEl) {
+    secretEl.addEventListener('click', () => secretEl.classList.remove('on'));
+  }
+
+  /* ============================================ */
   /* ============ ГЛИТЧ И ФИНАЛЬНОЕ ВИДЕО ======= */
   /* ============================================ */
   const glitchEl = document.getElementById('glitch');
@@ -1476,12 +1626,27 @@
     }, 2050);
   }
 
+  /* После видео: вернуть музыку, закрыть билет и позвать к фотографиям */
+  function afterFinale() {
+    if (finaleEl) finaleEl.classList.remove('on');
+    try { if (!userMuted && CONFIG.MUSIC_ENABLED) startMusic(); } catch (err) {}
+    try {
+      modal.classList.remove('open');
+      lockScroll(false);
+    } catch (err) {}
+    setTimeout(() => {
+      const g = document.querySelector('.gallery');
+      if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(startPuzzle, 600);
+    }, 420);
+  }
+
   if (finaleVideo) {
     finaleVideo.addEventListener('ended', () => {
       /* Перематываем на начало, пока элемент ещё виден — иначе на повторе
          браузер может не перерисовать кадр и останется чёрный экран. */
       try { finaleVideo.currentTime = 0; } catch (err) {}
-      if (finaleEl) finaleEl.classList.remove('on');
+      afterFinale();
     });
   }
 
