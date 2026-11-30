@@ -1032,15 +1032,29 @@
   musicBtn.addEventListener('click', toggleMusic);
 
   /* Видео смотрим без музыки: включается видео — музыка уходит в паузу. */
+  /* Музыку НЕ ставим на паузу — уводим громкость в ноль.
+     Если поставить на паузу, после видео браузер (особенно Safari) не даёт
+     запустить её обратно без нового касания. А так достаточно поднять громкость. */
   myVideo.addEventListener('play', () => {
     videoIsPlaying = true;
     videoHint.classList.add('hidden');
-    pauseMusicSmoothly();
+    if (!userMuted && CONFIG.MUSIC_ENABLED) {
+      setupMusicGraph();
+      if (audio.paused) {
+        const p = audio.play();          // запускаем в момент жеста, пусть молча
+        if (p && p.catch) p.catch(() => {});
+      }
+    }
+    fadeMusic(0, 0.35);                  // и сразу в тишину
     setMusicUI(false);
   });
 
   myVideo.addEventListener('pause', () => {
     videoIsPlaying = false;
+    if (!myVideo.ended && !userMuted && CONFIG.MUSIC_ENABLED) {
+      fadeMusic(MUSIC_LEVEL, 0.9);       // поставила на паузу — музыка возвращается
+      setMusicUI(true);
+    }
   });
 
   /* Если видео не загрузилось или упало — не держим музыку заблокированной. */
@@ -1051,7 +1065,10 @@
   /* Видео закончилось — музыка возвращается (если её не выключили кнопкой). */
   myVideo.addEventListener('ended', () => {
     videoIsPlaying = false;
-    if (!userMuted) startMusic();
+    if (userMuted || !CONFIG.MUSIC_ENABLED) return;
+    // музыка всё это время была «на нуле» — просто поднимаем громкость
+    if (!audio.paused) { fadeMusic(MUSIC_LEVEL, 1.2); setMusicUI(true); }
+    else startMusic();                   // на всякий случай
   });
 
   /* Музыку не качаем наперегонки с фото: сначала грузится страница,
