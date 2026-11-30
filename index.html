@@ -524,6 +524,23 @@
     font-variant-numeric: tabular-nums;
     text-shadow: 0 0 18px rgba(255,80,130,0.85), 0 0 40px rgba(255,40,100,0.5);
   }
+  #puzzle-bar .pz-sub {
+    font-family: 'Caveat', cursive; font-size: clamp(1.25rem, 4.4vw, 1.6rem);
+    color: #ffb3c9; margin-bottom: 10px; text-shadow: 0 0 12px rgba(255,90,140,0.6);
+  }
+  #puzzle-bar .pz-hint {
+    margin-top: 8px; font-size: clamp(0.68rem, 2.3vw, 0.78rem);
+    letter-spacing: 0.1em; text-transform: uppercase; color: #ffdde9; opacity: 0.6;
+  }
+  .pz-back {
+    display: inline-block; margin-top: 16px; padding: 10px 20px;
+    font-family: 'Montserrat', sans-serif; font-size: 0.82rem; letter-spacing: 0.06em;
+    color: #ffdde9; background: rgba(255, 46, 99, 0.12);
+    border: 1px solid rgba(255, 140, 175, 0.55); border-radius: 100px;
+    cursor: pointer; transition: background 0.25s ease, transform 0.2s ease;
+  }
+  .pz-back:hover { background: rgba(255, 46, 99, 0.28); transform: translateY(-1px); }
+
   #puzzle-bar.wrong .pz-code { color: #ff6b8a; animation: pzWrong 0.4s ease; }
   @keyframes pzWrong {
     0%, 100% { transform: translateX(0); }
@@ -623,8 +640,11 @@
       <span class="gl-2">оно кое-что тебе скажет</span>
     </p>
     <div id="puzzle-bar">
-      <div class="pz-title">Собери дату по цифрам — нажми на фото по порядку</div>
+      <div class="pz-title">Собери дату начала наших отношений</div>
+      <div class="pz-sub">и откроешь секрет</div>
       <div class="pz-code" id="pz-code">__.__.____</div>
+      <div class="pz-hint">нажимай на фото по порядку</div>
+      <button class="pz-back" id="btnBackToTicket" type="button">← Вернуться к билету</button>
     </div>
 
     <section class="gallery">
@@ -1070,10 +1090,12 @@
     lockScroll(true);
   }
 
+  let answered = false;   // на вопрос уже ответили — блок с «Пойдем на свидание?» не возвращаем
+
   function closeModal() {
     modal.classList.remove('open');
     lockScroll(false);
-    proposalSection.style.display = '';
+    if (!answered) proposalSection.style.display = '';
   }
 
   modalClose.addEventListener('click', closeModal);
@@ -1120,6 +1142,7 @@
   });
 
   btnYes.addEventListener('click', () => {
+    answered = true;
     proposalSection.style.display = 'none';
     openModal();
     sendToTelegram("❤️ ОНА НАЖАЛА 'ДА'! Ждет окно выбора даты.");
@@ -1444,6 +1467,15 @@
 
   if (secretEl) {
     secretEl.addEventListener('click', () => secretEl.classList.remove('on'));
+  }
+
+  /* Вернуться к билету: он всё это время лежит в модалке, просто скрыт */
+  const btnBackToTicket = document.getElementById('btnBackToTicket');
+  if (btnBackToTicket) {
+    btnBackToTicket.addEventListener('click', () => {
+      modal.classList.add('open');
+      lockScroll(true);
+    });
   }
 
   /* ============================================ */
