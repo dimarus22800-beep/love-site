@@ -1334,9 +1334,70 @@
     window.addEventListener(t, preloadFinale, { once: true, passive: true });
   });
 
+  /* Звук глитча: рваный цифровой шум, нарастающий по частоте,
+     и низкий удар в момент ухода в чёрный. Синтез — ни одного файла. */
+  function playGlitchSound() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!clickCtx) clickCtx = new Ctx();
+      const ctx = clickCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const t = ctx.currentTime;
+      const dur = 1.5;
+
+      // шумовая основа
+      const len = Math.floor(ctx.sampleRate * (dur + 0.1));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      // частота уезжает вверх — «сигнал срывается»
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 0.9;
+      bp.frequency.setValueAtTime(500, t);
+      bp.frequency.exponentialRampToValueAtTime(5600, t + dur);
+
+      // рваные всплески громкости
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      let tt = t;
+      while (tt < t + dur) {
+        const step = 0.03 + Math.random() * 0.07;
+        const amp = Math.random() < 0.35 ? 0.04 : (0.24 + Math.random() * 0.48);
+        g.gain.setValueAtTime(amp, tt);
+        tt += step;
+      }
+      g.gain.setValueAtTime(0.0001, t + dur);
+
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(t); src.stop(t + dur + 0.02);
+
+      // низкий удар на уходе в чёрный
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(130, t + dur - 0.3);
+      osc.frequency.exponentialRampToValueAtTime(36, t + dur);
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.0001, t + dur - 0.3);
+      og.gain.exponentialRampToValueAtTime(0.55, t + dur - 0.06);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.18);
+      osc.connect(og); og.connect(ctx.destination);
+      osc.start(t + dur - 0.3); osc.stop(t + dur + 0.22);
+    } catch (err) {
+      /* звук не критичен */
+    }
+  }
+
   /* Билет собрался → экран ломается → чёрный → видео */
   function runGlitch() {
     if (!glitchEl) return;
+    try { audio.pause(); } catch (err) {}   // музыка уходит, чтобы треск был слышен
+    playGlitchSound();
     document.body.classList.add('glitching');
     glitchEl.classList.add('on');
     makeSlices();
