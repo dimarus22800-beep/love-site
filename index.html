@@ -123,7 +123,7 @@
 
   /* Видео вертикальное (9:16), поэтому и рамка вертикальная.
      43.875vh = 78vh * 9/16 — так видео никогда не занимает весь экран целиком. */
-  .video-frame { position: relative; width: min(100%, 400px, 43.875vh); aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: linear-gradient(135deg, #2a0c1f 0%, #12060d 50%, #1a0714 100%); border: 1px solid rgba(255,140,175,0.35); box-shadow: 0 0 0 6px rgba(255,110,160,0.08), 0 18px 60px rgba(0,0,0,0.7), 0 0 70px rgba(255,60,120,0.3); margin: 0 auto clamp(36px, 6vw, 60px); }
+  .video-frame { position: relative; width: min(100%, 430px, 52vh); aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: linear-gradient(135deg, #2a0c1f 0%, #12060d 50%, #1a0714 100%); border: 1px solid rgba(255,140,175,0.35); box-shadow: 0 0 0 6px rgba(255,110,160,0.08), 0 18px 60px rgba(0,0,0,0.7), 0 0 70px rgba(255,60,120,0.3); margin: 0 auto clamp(36px, 6vw, 60px); }
   .video-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   .video-hint {
