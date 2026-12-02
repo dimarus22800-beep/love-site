@@ -3,55 +3,1949 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<title>Скоро здесь кое-что будет</title>
+<title>Софья и Влад</title>
+
+<!-- ================= ПРЕВЬЮ ССЫЛКИ (Telegram / WhatsApp / VK) ================= -->
+<meta name="description" content="У меня к тебе один вопрос. Открой, пожалуйста.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Софья и Влад ❤️">
+<meta property="og:description" content="У меня к тебе один вопрос. Открой, пожалуйста.">
+<meta property="og:url" content="https://dimarus22800-beep.github.io/love-site/">
+<meta property="og:image" content="https://dimarus22800-beep.github.io/love-site/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#150510">
+
+<!-- Если хочешь, чтобы сайт НЕ находился в поиске — оставь строку ниже.
+     Если хочешь наоборот — удали её. -->
+<meta name="robots" content="noindex, nofollow">
+
+<!-- Иконка во вкладке: сердечко, без отдельного файла -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Marck+Script&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- Фон грузим сразу: это первое, что видит человек -->
+<link rel="preload" as="image" href="bg1.jpg" fetchpriority="high">
+
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { overflow-x: hidden; overflow-y: auto; }
   body {
+    font-family: 'Montserrat', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; min-height: 100dvh;
+    padding: 40px 20px 100px; position: relative; background: #150510;
+  }
+
+  .bg-photo {
+    position: fixed; inset: 0; z-index: 0;
+    background-position: center; background-size: cover; background-repeat: no-repeat;
+    filter: blur(1.4px) brightness(0.72) saturate(1.1);
+    opacity: 1; transition: opacity 1.5s ease-in-out;
+    transform: scale(1.05);
+    animation: bgDrift 26s ease-in-out infinite alternate;
+    will-change: opacity, transform;
+  }
+  .bg-photo.is-hidden { opacity: 0; }
+  @keyframes bgDrift { from { transform: scale(1.05); } to { transform: scale(1.14); } }
+  .bg-overlay { position: fixed; inset: 0; z-index: 0; background: radial-gradient(circle at 50% 30%, rgba(20,5,15,0.2) 0%, rgba(10,3,8,0.72) 100%), linear-gradient(180deg, rgba(15,3,10,0.45) 0%, rgba(10,2,8,0.78) 100%); pointer-events: none; }
+
+  #rain-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+  #rain-canvas.active { opacity: 1; }
+  #lightning { position: fixed; inset: 0; z-index: 1; background: radial-gradient(circle at 50% 30%, rgba(220,235,255,0.55) 0%, rgba(200,220,255,0.18) 40%, transparent 75%); opacity: 0; pointer-events: none; }
+  #lightning.flash { animation: flash 0.65s ease-out; }
+  @keyframes flash { 0% { opacity: 0; } 6% { opacity: 0.85; } 15% { opacity: 0.1; } 25% { opacity: 0.6; } 40% { opacity: 0.15; } 100% { opacity: 0; } }
+
+  #hearts { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+  .heart { position: absolute; top: -12vh; line-height: 1; will-change: transform; animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite; filter: drop-shadow(0 0 6px rgba(255,80,130,0.55)); user-select: none; }
+  @keyframes fall { 0% { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translate3d(var(--drift, 0px), 112vh, 0) rotate(var(--spin, 360deg)); opacity: 0; } }
+
+  #love-notes { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+  .love-note { position: absolute; font-family: 'Marck Script', cursive; font-size: calc(clamp(1rem, 3.2vw, 1.7rem) * var(--scale, 1)); color: #ffe0ea; white-space: nowrap; text-shadow: 0 0 10px rgba(255,90,140,0.95), 0 0 26px rgba(255,50,110,0.6), 0 0 50px rgba(255,40,100,0.3); opacity: 0; will-change: opacity, transform; animation: loveFade var(--dur, 8s) ease-in-out forwards; user-select: none; }
+  @keyframes loveFade { 0% { opacity: 0; transform: translateY(10px) scale(0.94); } 20% { opacity: 1; transform: translateY(0) scale(1); } 75% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-12px) scale(1.03); } }
+
+  /* ---------- РАЗРЯД МОЛНИИ В БОК ЭКРАНА ---------- */
+  #bolt-layer {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    opacity: 0; overflow: visible;
+  }
+  #bolt-layer.on { animation: boltLife 1.9s ease-out forwards; }
+  #bolt-layer path {
+    fill: none; stroke: #f4f9ff; stroke-width: 3.2;
+    stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgba(210,235,255,1)) drop-shadow(0 0 22px rgba(130,175,255,1)) drop-shadow(0 0 48px rgba(90,140,255,0.8));
+  }
+  #bolt-layer path.bolt-branch { stroke-width: 1.7; opacity: 0.75; }
+  #bolt-layer path.bolt-glow {
+    stroke: rgba(150,190,255,0.6); stroke-width: 13; opacity: 0.4;
+    filter: blur(7px); stroke-linecap: round;
+  }
+  @keyframes boltLife {
+    0%   { opacity: 1; }
+    22%  { opacity: 0.5; }
+    32%  { opacity: 1; }
+    52%  { opacity: 0.65; }
+    62%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* Фраза, которая вытекает из точки удара молнии */
+  #kiss-phrase {
+    position: fixed; left: 0; right: 0; top: 40%; z-index: 60;
+    text-align: right; pointer-events: none; opacity: 0;
+    padding: 18px 8vw 18px 10vw;
+    font-family: 'Marck Script', cursive; font-weight: 400;
+    font-size: clamp(2rem, 9.5vw, 3.4rem);
+    line-height: 1.1; letter-spacing: 0.01em;
+    color: #fff4fa;
+    text-shadow: 0 0 6px rgba(255,255,255,0.9), 0 0 22px rgba(255,235,245,0.85),
+                 0 0 50px rgba(180,200,255,0.7), 0 0 90px rgba(140,170,255,0.5);
+    background: none;
+  }
+  #kiss-phrase.show { animation: kissFade 2.4s ease-out forwards; }
+  @keyframes kissFade {
+    0%   { opacity: 0; }
+    18%  { opacity: 1; }
+    72%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .content { position: relative; z-index: 2; text-align: center; width: 100%; max-width: 860px; animation: appear 1.6s ease-out both; }
+  @keyframes appear { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+  h1 { font-family: 'Marck Script', cursive; font-weight: 400; font-size: clamp(2.6rem, 11vw, 6.5rem); line-height: 1.15; background: linear-gradient(180deg, #ffffff 0%, #ffd0e0 45%, #ff5c8a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(255,70,130,0.55)) drop-shadow(0 0 60px rgba(255,70,130,0.35)); animation: pulse 3.5s ease-in-out infinite; margin-bottom: clamp(20px, 4vw, 40px); padding: 0 10px; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+
+  /* Видео вертикальное (9:16), поэтому и рамка вертикальная.
+     43.875vh = 78vh * 9/16 — так видео никогда не занимает весь экран целиком. */
+  .video-frame { position: relative; width: min(100%, 430px, 52vh); aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: linear-gradient(135deg, #2a0c1f 0%, #12060d 50%, #1a0714 100%); border: 1px solid rgba(255,140,175,0.35); box-shadow: 0 0 0 6px rgba(255,110,160,0.08), 0 18px 60px rgba(0,0,0,0.7), 0 0 70px rgba(255,60,120,0.3); margin: 0 auto clamp(36px, 6vw, 60px); }
+  .video-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .video-hint {
+    position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+    z-index: 10; display: flex; flex-direction: column; align-items: center;
+    background: rgba(255, 46, 99, 0.95); color: #fff; padding: 8px 20px; border-radius: 20px;
+    font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 1rem;
+    box-shadow: 0 5px 20px rgba(255, 46, 99, 0.6); animation: pulseVideoHint 2s infinite;
+    pointer-events: none; transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+  .video-hint.hidden { opacity: 0; visibility: hidden; }
+  .video-hint .arrow-down { font-size: 1.5rem; line-height: 1; margin-top: 5px; animation: bounceArrow 0.8s infinite alternate; }
+  @keyframes pulseVideoHint {
+    0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 15px rgba(255, 46, 99, 0.6); }
+    50% { transform: translateX(-50%) scale(1.05); box-shadow: 0 0 30px rgba(255, 46, 99, 0.9); }
+  }
+  @keyframes bounceArrow { 0% { transform: translateY(0); } 100% { transform: translateY(8px); } }
+
+  .poem { font-family: 'Caveat', cursive; font-weight: 500; font-size: clamp(1.25rem, 3.6vw, 1.85rem); line-height: 1.55; color: #ffdde9; text-align: center; white-space: pre-line; letter-spacing: 0.3px; padding: 0 8px; margin: 0 auto clamp(36px, 6vw, 60px); max-width: 640px; text-shadow: 0 0 10px rgba(255,90,140,0.45), 0 0 26px rgba(255,40,100,0.25); }
+
+  .message { font-family: 'Montserrat', sans-serif; font-weight: 300; font-size: clamp(0.95rem, 2.2vw, 1.08rem); line-height: 1.75; color: #f1e4ea; text-align: justify; text-align-last: center; letter-spacing: 0.2px; max-width: 680px; margin: 0 auto clamp(48px, 8vw, 80px); padding: 28px 26px; border-top: 1px solid rgba(255,140,175,0.35); border-bottom: 1px solid rgba(255,140,175,0.35); background: rgba(20,5,15,0.35); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); border-radius: 4px; position: relative; }
+  .message::before, .message::after { content: ""; position: absolute; width: 18px; height: 18px; border-color: rgba(255,140,175,0.85); border-style: solid; }
+  .message::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .message::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  /* ========================================== */
+  /* ============ ГАЛЕРЕЯ С 3D-ФЛИПОМ ========= */
+  /* ========================================== */
+
+  /* Подсказка над галереей: «нажми на фото» */
+  .gallery-hint {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-family: 'Montserrat', sans-serif;
+    margin: 0 auto clamp(18px, 3vw, 26px); max-width: 520px; padding: 0 12px;
+    text-shadow: 0 0 12px rgba(255,90,140,0.6);
+    animation: hintBreathe 2.6s ease-in-out infinite;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .gallery-hint .gl-1 { font-size: clamp(0.78rem, 2.7vw, 0.95rem); letter-spacing: 0.16em; text-transform: uppercase; color: #ffdde9; }
+  .gallery-hint .gl-2 { font-family: 'Caveat', cursive; font-size: clamp(1.05rem, 3.6vw, 1.3rem); color: #ffb3c9; letter-spacing: 0.02em; }
+  .gallery-hint .tap { animation: tapNudge 1.4s ease-in-out infinite; display: inline-block; }
+  .gallery-hint.hidden { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+  @keyframes hintBreathe { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.95; } }
+  @keyframes tapNudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: clamp(14px, 2.5vw, 22px);
+    max-width: 860px;
+    margin: 0 auto clamp(50px, 8vw, 80px);
+  }
+
+  .photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    perspective: 1000px;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: photoAppear 1.2s ease-out forwards;
+    border-radius: 14px;
+  }
+  .photo:focus-visible { outline: 2px solid #ff8fa3; outline-offset: 5px; }
+  .photo:nth-child(1) { animation-delay: 0.1s; } .photo:nth-child(2) { animation-delay: 0.25s; } .photo:nth-child(3) { animation-delay: 0.4s; } .photo:nth-child(4) { animation-delay: 0.55s; } .photo:nth-child(5) { animation-delay: 0.7s; } .photo:nth-child(6) { animation-delay: 0.85s; }
+  @keyframes photoAppear { to { opacity: 1; transform: translateY(0); } }
+
+  .photo-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+  }
+
+  .photo.flipped .photo-inner {
+    transform: rotateY(180deg);
+  }
+
+  .photo-front, .photo-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255,140,175,0.35);
+    box-shadow: 0 0 0 4px rgba(255,110,160,0.06), 0 14px 40px rgba(0,0,0,0.6), 0 0 50px rgba(255,60,120,0.22);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .photo:hover .photo-front,
+  .photo:hover .photo-back {
+    box-shadow: 0 0 0 4px rgba(255,110,160,0.15), 0 22px 55px rgba(0,0,0,0.7), 0 0 70px rgba(255,60,120,0.4);
+  }
+
+  .photo-front {
+    background: #12060d;
+  }
+
+  .photo-front img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .photo-front::after {
+    content: "❤";
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    font-size: 1.1rem;
+    color: #ff5c8a;
+    text-shadow: 0 0 10px rgba(255,90,140,0.9);
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  /* Обратная сторона */
+  .photo-back {
+    background: linear-gradient(180deg, #2a0c1f, #150510);
+    transform: rotateY(180deg);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at 50% 40%, #3a1030 0%, #1a0818 55%, #0d040c 100%);
-    font-family: Georgia, 'Times New Roman', serif;
-    color: #f6e9ef;
+    padding: 20px;
     text-align: center;
-    padding: 24px;
-    overflow: hidden;
   }
-  .box { max-width: 420px; }
-  .heart {
-    font-size: 46px;
+
+  .photo-back p {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+    color: #ffdde9;
+    line-height: 1.3;
+    text-shadow: 0 0 10px rgba(255,90,140,0.8);
+  }
+
+  /* Длинные подписи: мельче и плотнее, чтобы влезали в карточку */
+  .photo-back p.long {
+    font-size: clamp(0.95rem, 3.1vw, 1.18rem);
+    line-height: 1.32;
+    letter-spacing: 0.1px;
+  }
+  .photo-back p.long + .heart-icon { font-size: 1.4rem; margin-top: 6px; }
+
+  .photo-back .heart-icon {
+    font-size: 2rem;
+    margin-top: 10px;
     color: #ff2e63;
-    animation: beat 2.4s ease-in-out infinite;
-    margin-bottom: 18px;
-    filter: drop-shadow(0 0 18px rgba(255, 46, 99, 0.55));
+    text-shadow: 0 0 15px #ff2e63;
   }
-  @keyframes beat {
-    0%, 100% { transform: scale(1); }
-    12% { transform: scale(1.14); }
-    24% { transform: scale(1); }
-    36% { transform: scale(1.08); }
-    48% { transform: scale(1); }
+
+  /* ========================================== */
+  /* ============ ОСТАЛЬНЫЕ СТИЛИ ============== */
+  /* ========================================== */
+  .music-btn {
+    position: fixed; top: 16px; right: 16px; z-index: 20;
+    display: flex; align-items: center; gap: 8px; padding: 10px 18px;
+    background: rgba(30, 8, 20, 0.78); border: 1px solid rgba(255, 140, 175, 0.5);
+    border-radius: 100px; color: #ffdde9; font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem; font-weight: 400; letter-spacing: 0.3px;
+    cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 0 20px rgba(255, 60, 120, 0.3); transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    animation: musicPulse 2.5s ease-in-out infinite;
   }
-  h1 {
-    font-size: clamp(1.4rem, 6vw, 1.9rem);
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    margin-bottom: 14px;
+  .music-btn:hover { background: rgba(50, 12, 30, 0.9); box-shadow: 0 0 30px rgba(255, 60, 120, 0.55); transform: translateY(-1px); }
+  .music-btn.playing { animation: none; border-color: rgba(255, 140, 175, 0.85); box-shadow: 0 0 25px rgba(255, 100, 160, 0.55); }
+  .music-btn .music-icon { font-size: 1.1rem; line-height: 1; }
+  @keyframes musicPulse { 0%, 100% { box-shadow: 0 0 20px rgba(255, 60, 120, 0.3); } 50% { box-shadow: 0 0 35px rgba(255, 60, 120, 0.6); } }
+
+  .music-hint {
+    position: fixed; top: 70px; right: 16px; z-index: 100;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255, 46, 99, 0.95); color: #fff;
+    padding: 8px 16px; border-radius: 20px;
+    font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 0.9rem;
+    box-shadow: 0 5px 20px rgba(255, 46, 99, 0.5);
+    animation: floatHint 2s infinite ease-in-out;
+    transition: opacity 0.3s ease, visibility 0.3s ease; cursor: pointer;
   }
-  p {
-    font-size: clamp(0.9rem, 3.8vw, 1.05rem);
-    line-height: 1.7;
-    color: rgba(246, 233, 239, 0.6);
+  .music-hint.hidden { opacity: 0; visibility: hidden; }
+  .music-hint .arrow { font-size: 1.3rem; display: inline-block; animation: blinkArrow 0.8s infinite alternate; }
+  @keyframes blinkArrow { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0.2; transform: translate(5px, 5px); } }
+  @keyframes floatHint { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  .proposal-section {
+    background: rgba(20, 5, 15, 0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 140, 175, 0.4); border-radius: 20px; padding: 40px 20px;
+    max-width: 600px; margin: 0 auto; box-shadow: 0 15px 50px rgba(0,0,0,0.6), 0 0 40px rgba(255,60,120,0.2);
   }
+
+  .proposal-section h2 {
+    font-family: 'Marck Script', cursive; font-size: clamp(2.2rem, 8vw, 3rem); color: #ffffff;
+    background: rgba(255, 46, 99, 0.15); border: 2px solid #ff2e63; padding: 10px 20px;
+    border-radius: 15px; display: inline-block; margin-bottom: 30px;
+    text-shadow: 0 0 10px #ff2e63, 0 0 20px #ff2e63; box-shadow: 0 0 20px rgba(255, 46, 99, 0.4); width: 100%;
+  }
+
+  .buttons-container { display: flex; justify-content: center; gap: 20px; position: relative; min-height: 60px; }
+  .btn-choice { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 1.1rem; padding: 15px 35px; border-radius: 50px; cursor: pointer; border: none; outline: none; text-transform: uppercase; letter-spacing: 1px; }
+  .btn-yes { background: linear-gradient(135deg, #ff2e63, #ff5c8a); color: #fff; box-shadow: 0 8px 20px rgba(255, 46, 99, 0.4); animation: pulse 2s infinite; transition: all 0.2s ease; }
+  .btn-yes:hover { transform: scale(1.05); box-shadow: 0 10px 25px rgba(255, 46, 99, 0.6); }
+  .btn-no { background: #2a0c1f; color: #ff8fa3; border: 2px solid #ff5c8a; position: relative; z-index: 10; transition: left 0.2s ease-out, top 0.2s ease-out; }
+
+  /* Мягкий, честный выход вместо бесконечного убегания */
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal-content { background: linear-gradient(180deg, #2a0c1f, #150510); border: 1px solid rgba(255, 140, 175, 0.5); padding: 40px 30px; border-radius: 20px; text-align: center; max-width: 450px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 0 60px rgba(255,60,120,0.3); animation: modalIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes modalIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-content h3 { font-family: 'Marck Script', cursive; font-size: 2.2rem; color: #ffdde9; margin-bottom: 20px; line-height: 1.2; }
+
+  .modal-close { position: fixed; top: 14px; right: 14px; z-index: 101; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,140,175,0.5); background: rgba(30,8,20,0.85); color: #ffdde9; font-size: 1.7rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .modal-close:hover { background: rgba(255,46,99,0.3); }
+
+  .modal-content input[type="datetime-local"],
+  .modal-content input[type="text"] { width: 100%; padding: 15px; border-radius: 10px; border: 1px solid rgba(255, 140, 175, 0.5); background: rgba(0,0,0,0.5); color: #fff; font-family: 'Montserrat', sans-serif; font-size: 1rem; margin-bottom: 20px; outline: none; }
+  .modal-content input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+  .btn-submit { background: linear-gradient(135deg, #ff2e63, #ff5c8a); color: #fff; border: none; padding: 15px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-weight: 500; width: 100%; transition: 0.2s; }
+  .btn-submit:hover { transform: scale(1.02); box-shadow: 0 0 20px rgba(255,60,120,0.5); }
+
+  .restaurant-list { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+  .restaurant-btn {
+    font-family: 'Montserrat', sans-serif; font-size: 1.05rem; font-weight: 500;
+    padding: 16px 20px; background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 140, 175, 0.4); border-radius: 12px;
+    color: #ffdde9; cursor: pointer; transition: all 0.3s ease;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    letter-spacing: 0.5px; text-align: center;
+  }
+  .restaurant-btn:hover { background: rgba(255, 46, 99, 0.15); border-color: #ff5c8a; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 46, 99, 0.3); }
+
+  /* Домик — отдельный акцент, чтобы выделялся среди ресторанов */
+  .restaurant-btn--home {
+    background: linear-gradient(135deg, rgba(255, 46, 99, 0.22), rgba(255, 92, 138, 0.1));
+    border-color: rgba(255, 140, 175, 0.75);
+    flex-direction: column; gap: 2px; line-height: 1.3;
+  }
+  .restaurant-btn--home .restaurant-sub {
+    font-family: 'Caveat', cursive; font-size: 1.15rem; font-weight: 400;
+    color: #ffb3c9; letter-spacing: 0.02em;
+  }
+  .restaurant-btn--home:hover { background: linear-gradient(135deg, rgba(255, 46, 99, 0.35), rgba(255, 92, 138, 0.18)); }
+
+  /* Стили для Билета */
+  .certificate {
+    background: repeating-linear-gradient(45deg, rgba(255,46,99,0.05), rgba(255,46,99,0.05) 10px, transparent 10px, transparent 20px), rgba(0,0,0,0.4);
+    border: 2px dashed #ff5c8a;
+    border-radius: 15px;
+    padding: 25px 20px;
+    margin-top: 10px;
+    box-shadow: 0 10px 30px rgba(255,46,99,0.2), inset 0 0 20px rgba(255,46,99,0.1);
+    text-align: left;
+  }
+  .certificate h3 { text-align: center; font-size: 1.8rem; margin-bottom: 20px; text-shadow: 0 0 15px #ff2e63; }
+  .cert-row { margin-bottom: 12px; font-size: 1rem; color: #f1e4ea; border-bottom: 1px solid rgba(255,140,175,0.2); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; }
+  .cert-row span { opacity: 0.8; }
+  .cert-row b { color: #fff; text-align: right; max-width: 60%; text-shadow: 0 0 5px rgba(255,255,255,0.3); }
+
+  .timer-box {
+    margin-top: 25px;
+    text-align: center;
+    background: rgba(255, 46, 99, 0.15);
+    border: 1px solid #ff5c8a;
+    border-radius: 10px;
+    padding: 15px;
+  }
+  .timer-box p { font-size: 0.9rem; color: #ffdde9; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+  .countdown { font-size: 1.4rem; font-weight: 600; color: #fff; text-shadow: 0 0 10px #ff2e63; font-variant-numeric: tabular-nums; }
+
+  .cert-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    justify-content: center;
+  }
+  .btn-cert {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #ff5c8a;
+    background: rgba(255, 46, 99, 0.1);
+    color: #ffdde9;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 0.95rem;
+  }
+  .btn-cert:hover {
+    background: rgba(255, 46, 99, 0.3);
+    box-shadow: 0 0 15px rgba(255, 46, 99, 0.4);
+  }
+
+  .cert-footer { text-align: center; margin-top: 20px; font-size: 0.95rem; color: #ffdde9; font-style: italic; }
+
+  @media (max-width: 640px) {
+    body { padding: 24px 14px 90px; }
+    h1 { margin-bottom: 16px; }
+    .video-frame { border-radius: 14px; margin-bottom: 28px; }
+    .video-hint { font-size: 0.8rem; padding: 6px 14px; top: 10px; }
+    .poem { font-size: clamp(1.1rem, 4.6vw, 1.5rem); line-height: 1.5; margin-bottom: 32px; }
+    .message { font-size: 0.95rem; line-height: 1.7; padding: 20px 18px; text-align: left; text-align-last: left; margin-bottom: 40px; }
+    .gallery { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .photo-front, .photo-back { border-radius: 12px; }
+    .proposal-section { padding: 30px 15px; }
+    .buttons-container { flex-direction: column; gap: 15px; }
+    .btn-choice { width: 100%; }
+
+    .music-btn { top: auto; bottom: 16px; right: 16px; padding: 0; width: 50px; height: 50px; border-radius: 50%; justify-content: center; animation: none; }
+    .music-btn .music-label { display: none; }
+    .music-btn .music-icon { font-size: 1.35rem; }
+    .music-hint { top: 16px; bottom: auto; right: 16px; font-size: 0.75rem; padding: 6px 12px; max-width: 60%; line-height: 1.2; }
+
+    .certificate { padding: 15px 10px; }
+    .cert-row { font-size: 0.9rem; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .cert-row b { text-align: left; max-width: 100%; }
+    .countdown { font-size: 1.1rem; }
+    .cert-buttons { flex-direction: column; }
+  }
+
+  /* Уважаем настройку «меньше анимации» в системе (важно для слабых телефонов и эпилепсии) */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    #rain-canvas, #lightning, #hearts, #love-notes { display: none !important; }
+    .love-note, .heart { display: none !important; }
+  }
+  /* ============================================ */
+  /* ============ ГЛИТЧ ПЕРЕД ФИНАЛОМ =========== */
+  /* ============================================ */
+  #glitch {
+    position: fixed; inset: 0; z-index: 190; pointer-events: none;
+    display: none; overflow: hidden;
+  }
+  #glitch.on { display: block; }
+  #glitch::after {
+    content: ""; position: absolute; inset: 0; z-index: 3;
+    background: repeating-linear-gradient(0deg,
+      rgba(255,255,255,0.07) 0 1px, rgba(0,0,0,0) 1px 3px,
+      rgba(0,0,0,0.12) 3px 4px, rgba(0,0,0,0) 4px 7px);
+    mix-blend-mode: overlay;
+  }
+  #glitch.black::before {
+    content: ""; position: absolute; inset: 0; z-index: 6;
+    background: #000; animation: glitchBlack 0.55s linear forwards;
+  }
+  @keyframes glitchBlack { from { opacity: 0; } to { opacity: 1; } }
+  #glitch-noise {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0.32; mix-blend-mode: screen; image-rendering: pixelated;
+  }
+  .glitch-slice { position: absolute; left: -6%; right: -6%; will-change: transform; }
+
+  body.glitching .content > *,
+  body.glitching .modal-content {
+    animation: glitchShake 0.16s steps(2, end) infinite;
+  }
+  @keyframes glitchShake {
+    0%   { transform: translate(0, 0) skewX(0deg); filter: none; }
+    25%  { transform: translate(-9px, 3px) skewX(1.6deg); filter: hue-rotate(28deg) saturate(1.7) contrast(1.2); }
+    50%  { transform: translate(7px, -4px) skewX(-1.2deg); filter: hue-rotate(-22deg) saturate(1.5) contrast(1.15); }
+    75%  { transform: translate(-4px, 2px) skewX(0.8deg); filter: hue-rotate(12deg) saturate(1.4); }
+    100% { transform: translate(0, 0) skewX(0deg); filter: none; }
+  }
+
+  /* ============================================ */
+  /* ======= СБОР ДАТЫ ПО ФОТОГРАФИЯМ =========== */
+  /* ============================================ */
+  .photo-num {
+    position: absolute; top: 8px; right: 10px; z-index: 5;
+    font-family: 'Montserrat', sans-serif; font-weight: 600;
+    font-size: clamp(1.15rem, 4.4vw, 1.7rem); color: #fff;
+    text-shadow: 0 0 10px rgba(255,60,120,0.95), 0 2px 6px rgba(0,0,0,0.85);
+    opacity: 0; transform: scale(0.5); pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  body.puzzle .photo-num { opacity: 1; transform: scale(1); }
+
+  #puzzle-bar {
+    display: none; text-align: center;
+    margin: 0 auto clamp(18px, 3vw, 26px); max-width: 520px; padding: 0 12px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  body.puzzle #puzzle-bar { display: block; }
+  #puzzle-bar .pz-title {
+    font-size: clamp(0.72rem, 2.5vw, 0.86rem); letter-spacing: 0.12em;
+    text-transform: uppercase; color: #ffdde9; opacity: 0.9; margin-bottom: 8px;
+  }
+  #puzzle-bar .pz-code {
+    font-size: clamp(1.5rem, 6.4vw, 2.1rem); letter-spacing: 0.1em; color: #fff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 18px rgba(255,80,130,0.85), 0 0 40px rgba(255,40,100,0.5);
+  }
+  #puzzle-bar .pz-sub {
+    font-family: 'Caveat', cursive; font-size: clamp(1.25rem, 4.4vw, 1.6rem);
+    color: #ffb3c9; margin-bottom: 10px; text-shadow: 0 0 12px rgba(255,90,140,0.6);
+  }
+  #puzzle-bar .pz-hint {
+    margin-top: 8px; font-size: clamp(0.68rem, 2.3vw, 0.78rem);
+    letter-spacing: 0.1em; text-transform: uppercase; color: #ffdde9; opacity: 0.6;
+  }
+  .pz-back {
+    display: inline-block; margin-top: 16px; padding: 10px 20px;
+    font-family: 'Montserrat', sans-serif; font-size: 0.82rem; letter-spacing: 0.06em;
+    color: #ffdde9; background: rgba(255, 46, 99, 0.12);
+    border: 1px solid rgba(255, 140, 175, 0.55); border-radius: 100px;
+    cursor: pointer; transition: background 0.25s ease, transform 0.2s ease;
+  }
+  .pz-back:hover { background: rgba(255, 46, 99, 0.28); transform: translateY(-1px); }
+
+  #puzzle-bar.wrong .pz-code { color: #ff6b8a; animation: pzWrong 0.4s ease; }
+  @keyframes pzWrong {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-9px); }
+    75% { transform: translateX(9px); }
+  }
+
+  #secret {
+    position: fixed; inset: 0; z-index: 300; display: none;
+    align-items: center; justify-content: center; padding: 22px;
+    background: rgba(6,2,5,0.93);
+    -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  }
+  #secret.on { display: flex; animation: finaleIn 0.5s ease-out; }
+  #secret .secret-card { max-width: 420px; width: 100%; text-align: center; }
+  #secret img {
+    width: 100%; border-radius: 16px; display: block;
+    border: 1px solid rgba(255,140,175,0.5);
+    box-shadow: 0 22px 60px rgba(0,0,0,0.75), 0 0 80px rgba(255,60,120,0.35);
+  }
+  #secret p {
+    font-family: 'Caveat', cursive; font-size: clamp(1.5rem, 5.6vw, 2.1rem);
+    color: #ffdde9; margin-top: 16px; line-height: 1.25;
+    text-shadow: 0 0 16px rgba(255,90,140,0.85);
+  }
+
+  /* ФИНАЛЬНОЕ ВИДЕО */
+  #finale {
+    position: fixed; inset: 0; z-index: 200;
+    background: #000; display: none; align-items: center; justify-content: center;
+  }
+  #finale.on { display: flex; animation: finaleIn 0.4s ease-out; }
+  @keyframes finaleIn { from { opacity: 0; } to { opacity: 1; } }
+  #finale video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+
 </style>
 </head>
 <body>
-  <div class="box">
-    <div class="heart">&#10084;</div>
-    <h1>Страница пока закрыта</h1>
-    <p>Здесь скоро кое-что появится.<br>Загляни чуть позже.</p>
+
+  <audio id="bgMusic" loop preload="none">
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <button id="musicBtn" class="music-btn" type="button" aria-label="Включить музыку">
+    <span class="music-icon">🔇</span>
+    <span class="music-label">Включить музыку</span>
+  </button>
+
+  <div class="bg-photo" id="bgA" aria-hidden="true"></div>
+  <div class="bg-photo is-hidden" id="bgB" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+  <div id="lightning" aria-hidden="true"></div>
+  <svg id="bolt-layer" aria-hidden="true"></svg>
+
+  <div id="hearts" aria-hidden="true"></div>
+  <div id="love-notes" aria-hidden="true"></div>
+  <div id="kiss-phrase" aria-hidden="true">I want to kiss you</div>
+
+  <main class="content">
+    <h1>Софья и Влад</h1>
+
+    <div class="video-frame">
+      <video id="myVideo" controls playsinline preload="metadata" poster="poster.jpg">
+        <source src="video.mp4" type="video/mp4">
+      </video>
+      <div id="videoHint" class="video-hint">
+        <span>Нажми на видео и посмотри</span>
+        <span class="arrow-down">👇</span>
+      </div>
+    </div>
+
+    <section class="poem" id="poem">Ночь, гроза и звезды тлеют
+Я смотрю на это без сомнений
+Без сомнений что люблю
+Без сомнений не забуду
+Без сомнений все прощу
+Сомневаться мне не нужно
+Мне не сложно, нет не трудно
+Вижу все в тебе я и семью
+И двух детей и беззаботных
+Пару дней, я закончу монолог
+На словах без рифмы в строчке
+Потому что я люблю
+Я люблю тебя бессрочно
+С рифмой даже я закончил
+Оцени ты это молча….</section>
+
+    <section class="message">
+      Этот стих я тебе писал давно, но с того момента ничего не изменилось: мои чувства также сильны и остались к тебе. Этот сайт — просто как маленькое доказательство того, что я готов изучать что-то новое и двигаться дальше ради тебя и с тобой. Если есть хоть малейший шанс — дай мне им воспользоваться.
+    </section>
+
+    <!-- ГАЛЕРЕЯ С ФЛИПОМ -->
+    <p class="gallery-hint" id="galleryHint">
+      <span class="gl-1">Нажми на фото <span class="tap">👆</span></span>
+      <span class="gl-2">оно кое-что тебе скажет</span>
+    </p>
+    <div id="puzzle-bar">
+      <div class="pz-title">Собери дату начала наших отношений</div>
+      <div class="pz-sub">и откроешь секрет</div>
+      <div class="pz-code" id="pz-code">__.__.____</div>
+      <div class="pz-hint">нажимай на фото по порядку</div>
+      <button class="pz-back" id="btnBackToTicket" type="button">← Вернуться к билету</button>
+    </div>
+
+    <section class="gallery">
+      <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 1, нажми чтобы перевернуть">
+        <div class="photo-inner">
+          <div class="photo-front"><img src="photo1.jpg" alt="Фото 1" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-back">
+            <p class="long">Очень классная была поездка к Яне и лучшая наша фотка в лифте)</p>
+            <span class="heart-icon">💖</span>
+          </div>
+        </div>
+        <span class="photo-num"></span>
+      </figure>
+      <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 2, нажми чтобы перевернуть">
+        <div class="photo-inner">
+          <div class="photo-front"><img src="photo2.jpg" alt="Фото 2" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-back">
+            <p class="long">Туса, крылья и очень кайфовый вечер получился из-за тебя и твоих прекрасных ручек, которые сделали эту фотографию)</p>
+            <span class="heart-icon">💖</span>
+          </div>
+        </div>
+        <span class="photo-num"></span>
+      </figure>
+      <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 3, нажми чтобы перевернуть">
+        <div class="photo-inner">
+          <div class="photo-front"><img src="photo3.jpg" alt="Фото 3" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-back">
+            <p class="long">Поиграем ещё в плойку? Хочу повторить ещё раз этот беззаботный и кайфовый день и посмотреть, как ты проходишь Resident Evil</p>
+            <span class="heart-icon">💖</span>
+          </div>
+        </div>
+        <span class="photo-num"></span>
+      </figure>
+      <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 4, нажми чтобы перевернуть">
+        <div class="photo-inner">
+          <div class="photo-front"><img src="photo4.jpg" alt="Фото 4" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-back">
+            <p class="long">Твоя улыбка самая лучшая, хочу чтобы ты всегда ярко улыбалась)</p>
+            <span class="heart-icon">💖</span>
+          </div>
+        </div>
+        <span class="photo-num"></span>
+      </figure>
+      <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 5, нажми чтобы перевернуть">
+        <div class="photo-inner">
+          <div class="photo-front"><img src="photo5.jpg" alt="Фото 5" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-back">
+            <p class="long">Тот самый поход с тобой в грот, который ощущался таким светлым и необычным. Твоё присутствие рядом творит чудеса ❤</p>
+            <span class="heart-icon">💖</span>
+          </div>
+        </div>
+        <span class="photo-num"></span>
+      </figure>
+      <figure class="photo" tabindex="0" role="button" aria-pressed="false" aria-label="Фото 6, нажми чтобы перевернуть">
+        <div class="photo-inner">
+          <div class="photo-front"><img src="photo6.jpg" alt="Фото 6" decoding="async" width="1000" height="1250"></div>
+          <div class="photo-back">
+            <p class="long">Тот самый поцелуй в гроте, ты очень стеснялась, а я кайфовал с каждого миллиметра тебя ❤</p>
+            <span class="heart-icon">💖</span>
+          </div>
+        </div>
+        <span class="photo-num"></span>
+      </figure>
+    </section>
+
+    <section class="proposal-section" id="proposalSection">
+      <h2>Пойдем на свидание?</h2>
+      <div class="buttons-container">
+        <button class="btn-choice btn-yes" id="btnYes">Да</button>
+        <button class="btn-choice btn-no" id="btnNo">Нет</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="dateModal" role="dialog" aria-modal="true" aria-label="Детали свидания">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">×</button>
+    <div class="modal-content" id="modalContent"></div>
   </div>
+
+  <!-- СЕКРЕТНОЕ ФОТО: открывается, когда собрана дата -->
+  <div id="secret" aria-hidden="true">
+    <div class="secret-card">
+      <img src="secret.jpg" alt="Соня на шее">
+      <p>Можно ты ещё раз посидишь у меня на шее 😂</p>
+    </div>
+  </div>
+
+  <!-- ГЛИТЧ: экран ломается перед финальным видео -->
+  <div id="glitch" aria-hidden="true">
+    <div id="glitch-slices"></div>
+    <canvas id="glitch-noise"></canvas>
+  </div>
+
+  <!-- ФИНАЛЬНОЕ ВИДЕО на весь экран -->
+  <div id="finale" aria-hidden="true">
+    <video id="finaleVideo" playsinline preload="none" poster="finale-poster.jpg">
+      <source src="finale.mp4" type="video/mp4">
+    </video>
+  </div>
+
+<script>
+  /* ============================================================= */
+  /* ============ НАСТРОЙКИ ОТПРАВКИ УВЕДОМЛЕНИЙ ================= */
+  /* ============================================================= */
+  /*  ВАЖНО (прочитай один раз):
+      1. Старый токен бота лежал прямо в этом файле, а файл публичный —
+         его видел любой желающий. Токен нужно ОТОЗВАТЬ в @BotFather (/revoke)
+         и получить новый.
+      2. Правильный путь — MODE: 'proxy': токен живёт в Cloudflare Worker,
+         на сайте его нет вообще. Код воркера — в файле worker.js.
+      3. Быстрый путь — MODE: 'legacy': токен вставь в TG_TOKEN ниже.
+         Работает сразу, но токен снова будет виден всем. Не рекомендую.
+  */
+  const CONFIG = {
+    MODE: 'legacy',                // 'proxy' (безопасно, нужен worker.js) или 'legacy' (токен в файле)
+    PROXY_URL: 'https://square-lake-8c0d.bibercxzp.workers.dev',
+    TG_TOKEN: '9262870111:AAHFdrZGedlG0JakCEDFcxFCwXCGUD8ZprU',
+    TG_CHAT_ID: '1121644244',
+    MUSIC_ENABLED: true            // музыка включена. Выключить — false
+  };
+
+  function sendToTelegram(text) {
+    /* Защита от тестов: с локального адреса и из файла ничего не отправляем,
+       иначе мои автоматические прогоны засыпают тебя уведомлениями. */
+    const host = location.hostname;
+    if (location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '') return;
+    // Безопасный вариант: токена на сайте нет, отправляет воркер
+    if (CONFIG.MODE === 'proxy') {
+      fetch(CONFIG.PROXY_URL + '/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text })
+      }).catch(() => { /* тихо: не ломаем впечатление от сайта */ });
+      return;
+    }
+    // Резервный вариант (токен в файле)
+    if (CONFIG.TG_TOKEN) {
+      const url = CONFIG.PROXY_URL + '/bot' + CONFIG.TG_TOKEN +
+                  '/sendMessage?chat_id=' + CONFIG.TG_CHAT_ID +
+                  '&text=' + encodeURIComponent(text) + '&t=' + Date.now();
+      const img = new Image();
+      img.src = url;
+    }
+  }
+
+  /* ============================================ */
+  /* ============ ПЕРЕМЕННЫЕ ДЛЯ СЕРТИФИКАТА ===== */
+  /* ============================================ */
+  let choiceDate = '';
+  let choiceDateObj = null;
+  let choiceRestaurant = '';
+  let choiceDish1 = '';
+  let choiceDish2 = '';
+  let timerInterval = null;
+
+  /* ============================================ */
+  /* ============ ЛОГИКА ФЛИПА ФОТО ============= */
+  /* ============================================ */
+  const galleryHint = document.getElementById('galleryHint');
+  let hintHidden = false;
+  function hideGalleryHint() {
+    if (hintHidden || !galleryHint) return;
+    hintHidden = true;
+    galleryHint.classList.add('hidden');
+    setTimeout(() => { if (galleryHint.parentNode) galleryHint.remove(); }, 800);
+  }
+
+  /* ============================================ */
+  /* ============ ЩЕЛЧОК ПРИ ПЕРЕВОРОТЕ ========= */
+  /* ============================================ */
+  /* Звук синтезируется прямо в браузере — ни одного лишнего файла
+     и ни байта к весу страницы. */
+  let clickCtx = null;
+
+  function playFlipClick(toBack) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!clickCtx) clickCtx = new Ctx();
+      if (clickCtx.state === 'suspended') clickCtx.resume();
+
+      const t = clickCtx.currentTime;
+      const dur = 0.07;
+
+      // короткий шумовой «тик» — сам щелчок
+      const len = Math.max(1, Math.floor(clickCtx.sampleRate * dur));
+      const buf = clickCtx.createBuffer(1, len, clickCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const k = i / len;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 7);
+      }
+      const src = clickCtx.createBufferSource();
+      src.buffer = buf;
+
+      const bp = clickCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = toBack ? 2400 : 1750;   // вперёд выше, назад ниже
+      bp.Q.value = 1.1;
+
+      const g = clickCtx.createGain();
+      g.gain.setValueAtTime(0.22, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+      src.connect(bp); bp.connect(g); g.connect(clickCtx.destination);
+      src.start(t); src.stop(t + dur + 0.01);
+
+      // мягкая низкая «подложка», чтобы щелчок не был сухим
+      const osc = clickCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(toBack ? 210 : 165, t);
+      const og = clickCtx.createGain();
+      og.gain.setValueAtTime(0.09, t);
+      og.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(og); og.connect(clickCtx.destination);
+      osc.start(t); osc.stop(t + 0.1);
+    } catch (err) {
+      /* звук не критичен: если браузер не дал — просто молчим */
+    }
+  }
+
+  document.querySelectorAll('.photo').forEach((photo, index) => {
+    const toggle = () => {
+      // в режиме загадки тап собирает дату, а не переворачивает
+      if (puzzleActive) { onPhotoTap(index); return; }
+      const isFlipped = photo.classList.toggle('flipped');
+      photo.setAttribute('aria-pressed', isFlipped ? 'true' : 'false');
+      playFlipClick(isFlipped);
+      if (isFlipped) hideGalleryHint();
+    };
+    photo.addEventListener('click', toggle);
+    photo.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+
+  /* ============================================ */
+  /* ============ МУЗЫКА: АВТОЗАПУСК ============ */
+  /* ============================================ */
+  const audio = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicBtn');
+  const musicIcon = musicBtn.querySelector('.music-icon');
+  const musicLabel = musicBtn.querySelector('.music-label');
+  const videoHint = document.getElementById('videoHint');
+  const myVideo = document.getElementById('myVideo');
+
+  /* Громкость музыки: плавно выходим из тишины и уходим в тишину.
+     Через Web Audio gain — потому что на iPhone громкость самого элемента
+     изменить нельзя, а gain работает везде. */
+  const MUSIC_LEVEL = 0.35;
+  let musicGain = null;
+  let musicFadeTimer = null;
+
+  function setupMusicGraph() {
+    if (musicGain) return true;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return false;
+      if (!clickCtx) clickCtx = new Ctx();
+      if (clickCtx.state === 'suspended') clickCtx.resume();
+      const src = clickCtx.createMediaElementSource(audio);
+      musicGain = clickCtx.createGain();
+      musicGain.gain.value = 0;
+      src.connect(musicGain);
+      musicGain.connect(clickCtx.destination);
+      audio.volume = 1;              // громкостью управляет gain
+      return true;
+    } catch (err) {
+      musicGain = null;
+      return false;
+    }
+  }
+
+  function fadeMusic(to, seconds) {
+    if (setupMusicGraph()) {
+      const t = clickCtx.currentTime;
+      musicGain.gain.cancelScheduledValues(t);
+      musicGain.gain.setValueAtTime(musicGain.gain.value, t);
+      musicGain.gain.linearRampToValueAtTime(to, t + Math.max(0.05, seconds));
+      return;
+    }
+    // запасной путь, если Web Audio недоступен
+    const from = audio.volume;
+    const start = performance.now();
+    clearInterval(musicFadeTimer);
+    musicFadeTimer = setInterval(() => {
+      const k = Math.min(1, (performance.now() - start) / (seconds * 1000));
+      audio.volume = from + (to - from) * k;
+      if (k >= 1) clearInterval(musicFadeTimer);
+    }, 40);
+  }
+
+  /* Уйти в тишину и только потом поставить на паузу */
+  function pauseMusicSmoothly() {
+    if (audio.paused) return;
+    fadeMusic(0, 0.7);
+    setMusicUI(false);
+    setTimeout(() => { if (audio.volume === 0 || musicGain) { try { audio.pause(); } catch (err) {} } }, 760);
+  }
+
+  /* Музыка выключена. Кнопку прячем, но весь механизм остаётся на месте:
+     положишь трек — поменяешь одну строку CONFIG.MUSIC_ENABLED на true. */
+  if (!CONFIG.MUSIC_ENABLED) {
+    if (musicBtn) musicBtn.style.display = 'none';
+    try { audio.pause(); } catch (err) { /* ещё не загрузился */ }
+  }
+
+  let userMuted = false;      // человек сам выключил музыку кнопкой
+  let videoIsPlaying = false; // сейчас смотрит видео
+
+  function setMusicUI(playing) {
+    musicBtn.classList.toggle('playing', playing);
+    musicIcon.textContent = playing ? '🔊' : '🔇';
+    musicLabel.textContent = playing ? 'Выключить музыку' : 'Включить музыку';
+  }
+
+  /* Браузеры не разрешают включать звук до первого действия человека.
+     Поэтому: пробуем сразу, а если запретили — пробуем на КАЖДОЕ действие
+     (тап, клик, клавиша, прокрутка), пока музыка не заиграет.
+     Раньше обработчик был одноразовым и «сгорал» на первом же тапе,
+     если тот попадал по видео — а на телефоне видео занимает весь экран. */
+
+  let starting = false;      // уже пытаемся включить
+  let gesturesArmed = false; // ждём действия человека
+
+  function startMusic() {
+    if (!CONFIG.MUSIC_ENABLED || starting || userMuted || videoIsPlaying || !audio.paused) return;
+    starting = true;
+    setupMusicGraph();               // готовим регулятор громкости заранее
+    fadeMusic(0, 0.05);              // начинаем с тишины
+    const p = audio.play();
+    if (!p || !p.then) { starting = false; return; }
+    p.then(() => {
+      starting = false;
+      setMusicUI(true);
+      disarmGestures();
+      fadeMusic(MUSIC_LEVEL, 2.2);   // и мягко выходим на рабочую громкость
+    }).catch(() => { starting = false; armGestures(); });
+  }
+
+  function onUserAction() {
+    // Любое действие человека пробует включить музыку — включая свайп,
+    // начатый поверх видео (на телефоне оно занимает весь первый экран).
+    // Если при этом запустится видео, оно само поставит музыку на паузу.
+    startMusic();
+  }
+
+  function armGestures() {
+    if (!CONFIG.MUSIC_ENABLED || gesturesArmed) return;
+    gesturesArmed = true;
+    document.addEventListener('pointerdown', onUserAction, true);
+    document.addEventListener('keydown', onUserAction, true);
+    document.addEventListener('touchstart', onUserAction, { capture: true, passive: true });
+    window.addEventListener('scroll', onUserAction, { passive: true });
+  }
+
+  function disarmGestures() {
+    if (!gesturesArmed) return;
+    gesturesArmed = false;
+    document.removeEventListener('pointerdown', onUserAction, true);
+    document.removeEventListener('keydown', onUserAction, true);
+    document.removeEventListener('touchstart', onUserAction, true);
+    window.removeEventListener('scroll', onUserAction);
+  }
+
+  function toggleMusic() {
+    if (!CONFIG.MUSIC_ENABLED) return;
+    if (audio.paused) {
+      userMuted = false;
+      setupMusicGraph();
+      fadeMusic(0, 0.05);
+      const p = audio.play();
+      if (p && p.then) p.then(() => { setMusicUI(true); fadeMusic(MUSIC_LEVEL, 1.6); }).catch(() => {});
+    } else {
+      userMuted = true;
+      pauseMusicSmoothly();
+      setMusicUI(false);
+    }
+  }
+
+  musicBtn.addEventListener('click', toggleMusic);
+
+  /* Видео смотрим без музыки: включается видео — музыка уходит в паузу. */
+  /* Музыку НЕ ставим на паузу — уводим громкость в ноль.
+     Если поставить на паузу, после видео браузер (особенно Safari) не даёт
+     запустить её обратно без нового касания. А так достаточно поднять громкость. */
+  myVideo.addEventListener('play', () => {
+    videoIsPlaying = true;
+    videoHint.classList.add('hidden');
+    if (!userMuted && CONFIG.MUSIC_ENABLED) {
+      setupMusicGraph();
+      if (audio.paused) {
+        const p = audio.play();          // запускаем в момент жеста, пусть молча
+        if (p && p.catch) p.catch(() => {});
+      }
+    }
+    fadeMusic(0, 0.35);                  // и сразу в тишину
+    setMusicUI(false);
+  });
+
+  myVideo.addEventListener('pause', () => {
+    videoIsPlaying = false;
+    if (!myVideo.ended && !userMuted && CONFIG.MUSIC_ENABLED) {
+      fadeMusic(MUSIC_LEVEL, 0.9);       // поставила на паузу — музыка возвращается
+      setMusicUI(true);
+    }
+  });
+
+  /* Если видео не загрузилось или упало — не держим музыку заблокированной. */
+  myVideo.addEventListener('error', () => {
+    videoIsPlaying = false;
+  });
+
+  /* Видео закончилось — музыка возвращается (если её не выключили кнопкой). */
+  myVideo.addEventListener('ended', () => {
+    videoIsPlaying = false;
+    if (userMuted || !CONFIG.MUSIC_ENABLED) return;
+    // музыка всё это время была «на нуле» — просто поднимаем громкость
+    if (!audio.paused) { fadeMusic(MUSIC_LEVEL, 1.2); setMusicUI(true); }
+    else startMusic();                   // на всякий случай
+  });
+
+  /* Музыку не качаем наперегонки с фото: сначала грузится страница,
+     и только после этого трек спокойно догружается в фоне.
+     К первому касанию он уже готов и играет мгновенно. */
+  function warmUpAudio() {
+    if (!CONFIG.MUSIC_ENABLED || audio.preload === 'auto') return;
+    audio.preload = 'auto';
+    try { audio.load(); } catch (err) { /* очень старые браузеры */ }
+  }
+  if (document.readyState === 'complete') setTimeout(warmUpAudio, 300);
+  else window.addEventListener('load', () => setTimeout(warmUpAudio, 300));
+
+  /* Автозапуск браузеры всё равно блокируют — сразу готовим реакцию на действие. */
+  armGestures();
+
+  /* ============================================ */
+  /* ============ КНОПКИ ДА / НЕТ =============== */
+  /* ============================================ */
+  const btnNo = document.getElementById('btnNo');
+  const btnYes = document.getElementById('btnYes');
+  const modal = document.getElementById('dateModal');
+  const modalContent = document.getElementById('modalContent');
+  const modalClose = document.getElementById('modalClose');
+  const proposalSection = document.getElementById('proposalSection');
+
+  let hasTriedNo = false;
+
+  function lockScroll(on) {
+    document.body.style.overflow = on ? 'hidden' : '';
+  }
+
+  function openModal() {
+    modal.classList.add('open');
+    lockScroll(true);
+  }
+
+  let answered = false;   // на вопрос уже ответили — блок с «Пойдем на свидание?» не возвращаем
+
+  function closeModal() {
+    modal.classList.remove('open');
+    lockScroll(false);
+    if (!answered) proposalSection.style.display = '';
+  }
+
+  modalClose.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  function dodgeButton(e) {
+    if (e) e.preventDefault();
+    if (btnNo.style.position !== 'fixed') {
+      btnNo.style.position = 'fixed';
+      btnNo.style.zIndex = '9999';
+    }
+    const padding = 20;
+    const btnWidth = btnNo.offsetWidth || 100;
+    const btnHeight = btnNo.offsetHeight || 50;
+    const maxX = window.innerWidth - btnWidth - padding;
+    const maxY = window.innerHeight - btnHeight - padding;
+    const x = Math.max(padding, Math.random() * maxX);
+    const y = Math.max(padding, Math.random() * maxY);
+    btnNo.style.left = `${x}px`;
+    btnNo.style.top = `${y}px`;
+
+    if (!hasTriedNo) {
+      sendToTelegram("⚠️ Софья попыталась нажать кнопку 'Нет'! (Но она убежала 😂)");
+      hasTriedNo = true;
+    }
+  }
+
+  btnNo.addEventListener('mouseenter', dodgeButton);
+  btnNo.addEventListener('touchstart', dodgeButton, { passive: false });
+  btnNo.addEventListener('focus', dodgeButton);
+
+  btnYes.addEventListener('click', () => {
+    answered = true;
+    proposalSection.style.display = 'none';
+    openModal();
+    sendToTelegram("❤️ ОНА НАЖАЛА 'ДА'! Ждет окно выбора даты.");
+    /* Сразу начинаем тихо качать финальное видео — пока она выбирает дату
+       и еду, файл успеет загрузиться, и эффект не будет ждать. */
+    try {
+      if (finaleVideo) { finaleVideo.preload = 'auto'; finaleVideo.load(); }
+    } catch (err) {}
+    showDateStep();
+  });
+
+  /* ============================================ */
+  /* ============ ШАГ 1: ДАТА =================== */
+  /* ============================================ */
+  function showDateStep() {
+    modalContent.innerHTML = `
+      <h3>Ура! Когда встретимся?</h3>
+      <input type="datetime-local" id="dateInput">
+      <button class="btn-submit" id="btnSubmitDate">Отправить Владу</button>
+    `;
+
+    document.getElementById('btnSubmitDate').addEventListener('click', () => {
+      const dateVal = document.getElementById('dateInput').value;
+      if (!dateVal) {
+        alert('Выбери дату и время, пожалуйста!');
+        return;
+      }
+
+      choiceDate = dateVal.replace('T', ' ');
+      choiceDateObj = new Date(dateVal);
+
+      sendToTelegram(`🎉 УРА! ОНА ВЫБРАЛА ДАТУ СВИДАНИЯ:\n📅 ${choiceDate}`);
+      showRestaurantStep();
+    });
+  }
+
+  /* ============================================ */
+  /* ============ ШАГ 2: РЕСТОРАН =============== */
+  /* ============================================ */
+  function showRestaurantStep() {
+    modalContent.innerHTML = `
+      <h3>Отличный выбор!<br>А куда пойдем?</h3>
+      <div class="restaurant-list">
+        <button class="restaurant-btn" data-val="Кубрик">🍔 Кубрик</button>
+        <button class="restaurant-btn" data-val="Касса">🍷 Касса</button>
+        <button class="restaurant-btn" data-val="Краснодар Фуд Маркет">🥙 Краснодар Фуд Маркет</button>
+        <button class="restaurant-btn restaurant-btn--home" data-val="Коттеджный домик">
+          🏡 Коттеджный домик<br><span class="restaurant-sub">с уютной атмосферой</span>
+        </button>
+      </div>
+    `;
+
+    modalContent.querySelectorAll('.restaurant-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        choiceRestaurant = btn.getAttribute('data-val');
+        sendToTelegram(`🍽 Софья выбрала: ${choiceRestaurant}`);
+        if (choiceRestaurant === 'Коттеджный домик') {
+          showHouseMenuStep();     // дома меню другое
+        } else {
+          showFirstCourseStep();
+        }
+      });
+    });
+  }
+
+  /* ============================================ */
+  /* ============ ДОМИК: МЕНЮ =================== */
+  /* ============================================ */
+  function showHouseMenuStep() {
+    modalContent.innerHTML = `
+      <h3>Домик так домик 🏡<br><span style="font-size: 1.2rem; color: #ff8fa3;">Что закажем?</span></h3>
+      <div class="restaurant-list">
+        <button class="restaurant-btn house-dish" data-val="Карбонара">🍝 Карбонара</button>
+        <button class="restaurant-btn house-dish" data-val="Суши">🍣 Суши</button>
+        <button class="restaurant-btn house-dish" data-val="Пицца">🍕 Пицца</button>
+        <button class="restaurant-btn house-dish" data-val="Домашние пельмени">🥟 Домашние пельмени</button>
+        <button class="restaurant-btn custom-btn" data-target="house">✍️ Свой ответ</button>
+      </div>
+    `;
+
+    modalContent.querySelectorAll('.house-dish').forEach(btn => {
+      btn.addEventListener('click', () => {
+        choiceDish1 = btn.getAttribute('data-val');
+        choiceDish2 = '';                       // здесь одно блюдо, а не два
+        sendToTelegram(`🏡 В домике выбрала: ${choiceDish1}`);
+        showFinalStep();
+      });
+    });
+
+    modalContent.querySelector('.custom-btn').addEventListener('click', () => {
+      showCustomInputStep('house');
+    });
+  }
+
+  /* ============================================ */
+  /* ============ ШАГ 3: ПЕРВОЕ БЛЮДО =========== */
+  /* ============================================ */
+  function showFirstCourseStep() {
+    modalContent.innerHTML = `
+      <h3>Что будешь кушать?<br><span style="font-size: 1.2rem; color: #ff8fa3;">(На первое)</span></h3>
+      <div class="restaurant-list">
+        <button class="restaurant-btn first-course" data-val="Борщ">🥣 Борщ</button>
+        <button class="restaurant-btn first-course" data-val="Том Ям">🍲 Том Ям</button>
+        <button class="restaurant-btn first-course" data-val="Суп с морепродуктами">🦞 Суп с морепродуктами</button>
+        <button class="restaurant-btn custom-btn" data-target="first">✍️ Свой ответ</button>
+      </div>
+    `;
+
+    modalContent.querySelectorAll('.first-course').forEach(btn => {
+      btn.addEventListener('click', () => {
+        choiceDish1 = btn.getAttribute('data-val');
+        sendToTelegram(`🥣 Первое блюдо: ${choiceDish1}`);
+        showSecondCourseStep();
+      });
+    });
+
+    modalContent.querySelector('.custom-btn').addEventListener('click', () => {
+      showCustomInputStep('first');
+    });
+  }
+
+  /* ============================================ */
+  /* ============ ШАГ 4: ВТОРОЕ БЛЮДО =========== */
+  /* ============================================ */
+  function showSecondCourseStep() {
+    modalContent.innerHTML = `
+      <h3>Ммм, вкусно!<br><span style="font-size: 1.2rem; color: #ff8fa3;">А что на второе?</span></h3>
+      <div class="restaurant-list">
+        <button class="restaurant-btn second-course" data-val="Салат Цезарь">🥗 Салат Цезарь</button>
+        <button class="restaurant-btn second-course" data-val="Карбонара">🍝 Карбонара</button>
+        <button class="restaurant-btn second-course" data-val="Спагетти с морепродуктами">🦐 Спагетти с морепродуктами</button>
+        <button class="restaurant-btn custom-btn" data-target="second">✍️ Свой ответ</button>
+      </div>
+    `;
+
+    modalContent.querySelectorAll('.second-course').forEach(btn => {
+      btn.addEventListener('click', () => {
+        choiceDish2 = btn.getAttribute('data-val');
+        sendToTelegram(`🍝 Второе блюдо: ${choiceDish2}`);
+        showFinalStep();
+      });
+    });
+
+    modalContent.querySelector('.custom-btn').addEventListener('click', () => {
+      showCustomInputStep('second');
+    });
+  }
+
+  /* ============================================ */
+  /* ============ СВОЙ ОТВЕТ (ИНПУТ) ============ */
+  /* ============================================ */
+  function showCustomInputStep(target) {
+    const isFirst = target === 'first';
+    const isHouse = target === 'house';
+    const title = isHouse ? 'Что закажем?' : (isFirst ? 'Что на первое?' : 'А что на второе?');
+
+    modalContent.innerHTML = `
+      <h3>${title}</h3>
+      <input type="text" id="customInput" placeholder="Напиши свой вариант..." autocomplete="off">
+      <button class="btn-submit" id="btnSubmitCustom">Отправить</button>
+    `;
+
+    document.getElementById('btnSubmitCustom').addEventListener('click', () => {
+      const input = document.getElementById('customInput').value.trim();
+      if (!input) {
+        alert('Напиши хоть что-нибудь!');
+        return;
+      }
+
+      if (isHouse) {
+        choiceDish1 = input;
+        choiceDish2 = '';
+        sendToTelegram(`🏡 В домике (свой вариант): ${choiceDish1}`);
+        showFinalStep();
+      } else if (isFirst) {
+        choiceDish1 = input;
+        sendToTelegram(`🥣 Первое блюдо (свой вариант): ${choiceDish1}`);
+        showSecondCourseStep();
+      } else {
+        choiceDish2 = input;
+        sendToTelegram(`🍝 Второе блюдо (свой вариант): ${choiceDish2}`);
+        showFinalStep();
+      }
+    });
+  }
+
+  /* ============================================ */
+  /* ============ ФИНАЛ: БИЛЕТ И ТАЙМЕР ========= */
+  /* ============================================ */
+  function showFinalStep() {
+    /* В домике блюдо одно, в ресторане два — собираем меню как есть */
+    const menuText = choiceDish2 ? `${choiceDish1}, ${choiceDish2}` : choiceDish1;
+    const placeLabel = choiceRestaurant === 'Коттеджный домик' ? 'Место' : 'Ресторан';
+
+    sendToTelegram(`🎊 Заказ собран!\n📍 ${placeLabel}: ${choiceRestaurant}\n🍽 Меню: ${menuText}\n📅 ${choiceDate}`);
+
+    modalContent.innerHTML = `
+      <div class="certificate">
+        <h3>Билет на свидание</h3>
+        <div class="cert-row"><span>Кавалер:</span> <b>Влад</b></div>
+        <div class="cert-row"><span>Дама:</span> <b>Софья</b></div>
+        <div class="cert-row"><span>${placeLabel}:</span> <b>${choiceRestaurant}</b></div>
+        <div class="cert-row"><span>Меню:</span> <b>${menuText}</b></div>
+        <div class="cert-row"><span>Дата:</span> <b>${choiceDate}</b></div>
+
+        <div class="timer-box">
+          <p>До встречи осталось:</p>
+          <div id="countdown" class="countdown" aria-live="polite">Расчет времени...</div>
+        </div>
+
+        <div class="cert-buttons">
+          <button class="btn-cert" id="btnCalendar">📅 В календарь</button>
+        </div>
+
+        <p class="cert-footer">Жду тебя в ЛС, обсудим все детали 😉</p>
+      </div>
+    `;
+
+    startCountdown();
+
+    /* Билет собран. Даём ей прочитать его и через пару секунд ломаем экран. */
+    if (!finaleScheduled) {
+      finaleScheduled = true;
+      setTimeout(() => { try { runGlitch(); } catch (err) {} }, 2800);
+    }
+
+    // Кнопка Календаря
+    document.getElementById('btnCalendar').addEventListener('click', () => {
+      if (!choiceDateObj) return;
+      const endDateObj = new Date(choiceDateObj.getTime() + 2 * 60 * 60 * 1000);
+      const formatICSDate = (date) => date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+      const icsContent = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Love Site//Date//RU',
+        'BEGIN:VEVENT', `UID:${Date.now()}@lovesite.com`,
+        `DTSTAMP:${formatICSDate(new Date())}`,
+        `DTSTART:${formatICSDate(choiceDateObj)}`,
+        `DTEND:${formatICSDate(endDateObj)}`,
+        `SUMMARY:Свидание с Софьей ❤️`,
+        `DESCRIPTION:${choiceRestaurant}. Меню: ${menuText}.`,
+        'END:VEVENT', 'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'date_with_sonya.ics';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  /* ============================================ */
+  /* ======= ЗАГАДКА: СБОР ДАТЫ ПО ФОТО ========= */
+  /* ============================================ */
+  /* Цифра на каждой фотографии (по порядку на сайте) */
+  const PHOTO_NUMS = ['2', '29', '0', '2', '01', '6'];
+  /* Правильный порядок нажатий: 2-е, 5-е, 1-е, 3-е, 4-е, 6-е фото */
+  const PUZZLE_ORDER = [1, 4, 0, 2, 3, 5];
+  const PUZZLE_CODE = PUZZLE_ORDER.map(i => PHOTO_NUMS[i]).join('');   // 29012026
+
+  let puzzleActive = false;
+  let puzzleInput = '';
+  let puzzleSolved = false;
+
+  const puzzleBar = document.getElementById('puzzle-bar');
+  const puzzleCodeEl = document.getElementById('pz-code');
+  const secretEl = document.getElementById('secret');
+
+  /* Цифры проставляем из массива, чтобы не путаться в разметке */
+  document.querySelectorAll('.photo-num').forEach((el, i) => {
+    el.textContent = PHOTO_NUMS[i] || '';
+  });
+
+  function renderPuzzle() {
+    if (!puzzleCodeEl) return;
+    const mask = 'DD.MM.YYYY';
+    let out = '';
+    let d = 0;
+    for (const ch of mask) {
+      if (ch === '.') { out += puzzleInput.length > d ? '.' : '.'; }
+      else { out += (d < puzzleInput.length ? puzzleInput[d] : '_'); d++; }
+    }
+    puzzleCodeEl.textContent = out;
+  }
+
+  function startPuzzle() {
+    if (puzzleSolved) return;
+    puzzleActive = true;
+    puzzleInput = '';
+    document.body.classList.add('puzzle');
+    renderPuzzle();
+  }
+
+  function onPhotoTap(index) {
+    if (!puzzleActive) return;
+    const next = puzzleInput + (PHOTO_NUMS[index] || '');
+    if (!PUZZLE_CODE.startsWith(next)) {
+      // ошибка — обнуляем и показываем, что не так
+      puzzleInput = '';
+      renderPuzzle();
+      if (puzzleBar) {
+        puzzleBar.classList.add('wrong');
+        setTimeout(() => puzzleBar.classList.remove('wrong'), 450);
+      }
+      return;
+    }
+    puzzleInput = next;
+    renderPuzzle();
+    if (puzzleInput === PUZZLE_CODE) solvePuzzle();
+  }
+
+  function solvePuzzle() {
+    puzzleSolved = true;
+    puzzleActive = false;
+    document.body.classList.remove('puzzle');
+    if (secretEl) secretEl.classList.add('on');
+    try {
+      if (!userMuted) startMusic();
+    } catch (err) {}
+  }
+
+  if (secretEl) {
+    secretEl.addEventListener('click', () => secretEl.classList.remove('on'));
+  }
+
+  /* Вернуться к билету: он всё это время лежит в модалке, просто скрыт */
+  const btnBackToTicket = document.getElementById('btnBackToTicket');
+  if (btnBackToTicket) {
+    btnBackToTicket.addEventListener('click', () => {
+      modal.classList.add('open');
+      lockScroll(true);
+    });
+  }
+
+  /* ============================================ */
+  /* ============ ГЛИТЧ И ФИНАЛЬНОЕ ВИДЕО ======= */
+  /* ============================================ */
+  const glitchEl = document.getElementById('glitch');
+  const slicesEl = document.getElementById('glitch-slices');
+  const noiseCanvas = document.getElementById('glitch-noise');
+  const finaleEl = document.getElementById('finale');
+  const finaleVideo = document.getElementById('finaleVideo');
+  let noiseTimer = null;
+  let sliceTimer = null;
+  let finaleScheduled = false;
+  let finaleWatchdog = null;
+
+  function makeSlices() {
+    if (!slicesEl) return;
+    slicesEl.innerHTML = '';
+    for (let i = 0; i < 11; i++) {
+      const d = document.createElement('div');
+      d.className = 'glitch-slice';
+      d.style.top = (Math.random() * 100) + '%';
+      d.style.height = (2 + Math.random() * 34) + 'px';
+      const r = Math.random();
+      d.style.background = r < 0.34 ? 'rgba(255,40,85,0.75)'
+                          : r < 0.62 ? 'rgba(30,225,255,0.7)'
+                          : r < 0.85 ? 'rgba(255,255,255,0.85)'
+                          : 'rgba(0,0,0,0.9)';
+      d.style.transform = 'translateX(' + (Math.random() * 110 - 55).toFixed(0) + 'px)';
+      d.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+      d.style.mixBlendMode = r < 0.85 ? 'screen' : 'multiply';
+      slicesEl.appendChild(d);
+    }
+  }
+
+  function startNoise() {
+    if (!noiseCanvas) return;
+    const ctx = noiseCanvas.getContext('2d');
+    noiseCanvas.width = 90;
+    noiseCanvas.height = 160;
+    noiseTimer = setInterval(() => {
+      const img = ctx.createImageData(90, 160);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      // рваный шум: смещение и растяжение полосами, а не ровная «снежная» пелена
+      const shift = (Math.random() * 90 - 45).toFixed(0);
+      const stretch = (0.5 + Math.random() * 1.3).toFixed(2);
+      noiseCanvas.style.transform = 'translateY(' + shift + 'px) scaleY(' + stretch + ')';
+      noiseCanvas.style.opacity = (0.06 + Math.random() * 0.34).toFixed(2);
+    }, 45);
+  }
+
+  function stopGlitchFx() {
+    clearInterval(noiseTimer); noiseTimer = null;
+    clearInterval(sliceTimer); sliceTimer = null;
+  }
+
+  function playFinale() {
+    if (!finaleEl || !finaleVideo) return;
+    finaleEl.classList.add('on');
+    pauseMusicSmoothly();
+
+    const v = finaleVideo;
+    const go = () => {
+      try {
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (err) { /* ничего не поделать */ }
+    };
+
+    if (v.readyState >= 3) {
+      go();                       // картинка готова — играем сразу
+    } else {
+      // Данных мало: играть сейчас = чёрный экран при идущем звуке.
+      // Ждём, пока появится первый кадр, и только потом запускаем.
+      v.addEventListener('canplay', go, { once: true });
+      if (v.readyState === 0) {
+        try { v.preload = 'auto'; v.load(); } catch (err) {}
+      }
+    }
+    if (v.currentTime > 0.05) { try { v.currentTime = 0; } catch (err) {} }
+
+    /* Страховка: если за 8 секунд видео так и не пошло — не держим чёрный экран,
+       возвращаем билет. */
+    clearTimeout(finaleWatchdog);
+    finaleWatchdog = setTimeout(() => {
+      if (finaleEl.classList.contains('on') && (finaleVideo.paused || finaleVideo.readyState < 2)) {
+        finaleEl.classList.remove('on');
+      }
+    }, 8000);
+  }
+
+  /* ВАЖНО: финальное видео качаем только когда она нажала «Да».
+     Если начать раньше, 2 МБ забирают канал у видео наверху — оно грузится
+     по 10-20 секунд, проверено на телефоне. */
+
+  /* Звук глитча: рваный цифровой шум, нарастающий по частоте,
+     и низкий удар в момент ухода в чёрный. Синтез — ни одного файла. */
+  function playGlitchSound() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!clickCtx) clickCtx = new Ctx();
+      const ctx = clickCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const t = ctx.currentTime;
+      const dur = 1.5;
+
+      // шумовая основа
+      const len = Math.floor(ctx.sampleRate * (dur + 0.1));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      // частота уезжает вверх — «сигнал срывается»
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 0.9;
+      bp.frequency.setValueAtTime(500, t);
+      bp.frequency.exponentialRampToValueAtTime(5600, t + dur);
+
+      // рваные всплески громкости
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      let tt = t;
+      while (tt < t + dur) {
+        const step = 0.03 + Math.random() * 0.07;
+        const amp = Math.random() < 0.35 ? 0.04 : (0.24 + Math.random() * 0.48);
+        g.gain.setValueAtTime(amp, tt);
+        tt += step;
+      }
+      g.gain.setValueAtTime(0.0001, t + dur);
+
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(t); src.stop(t + dur + 0.02);
+
+      // низкий удар на уходе в чёрный
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(130, t + dur - 0.3);
+      osc.frequency.exponentialRampToValueAtTime(36, t + dur);
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.0001, t + dur - 0.3);
+      og.gain.exponentialRampToValueAtTime(0.55, t + dur - 0.06);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.18);
+      osc.connect(og); og.connect(ctx.destination);
+      osc.start(t + dur - 0.3); osc.stop(t + dur + 0.22);
+    } catch (err) {
+      /* звук не критичен */
+    }
+  }
+
+  /* Билет собрался → экран ломается → чёрный → видео */
+  function runGlitch() {
+    if (!glitchEl) return;
+    pauseMusicSmoothly();   // музыка уходит в тишину, чтобы треск был слышен
+    playGlitchSound();
+    document.body.classList.add('glitching');
+    glitchEl.classList.add('on');
+    makeSlices();
+    startNoise();
+    sliceTimer = setInterval(makeSlices, 65);
+
+    setTimeout(() => {
+      stopGlitchFx();
+      glitchEl.classList.add('black');      // уходим в чёрный
+    }, 1500);
+
+    setTimeout(() => {
+      document.body.classList.remove('glitching');
+      glitchEl.classList.remove('on');
+      glitchEl.classList.remove('black');
+      playFinale();
+    }, 2050);
+  }
+
+  /* После видео: вернуть музыку, закрыть билет и позвать к фотографиям */
+  function afterFinale() {
+    if (finaleEl) finaleEl.classList.remove('on');
+    try { if (!userMuted && CONFIG.MUSIC_ENABLED) startMusic(); } catch (err) {}
+    try {
+      modal.classList.remove('open');
+      lockScroll(false);
+    } catch (err) {}
+    setTimeout(() => {
+      const g = document.querySelector('.gallery');
+      if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(startPuzzle, 600);
+    }, 420);
+  }
+
+  if (finaleVideo) {
+    finaleVideo.addEventListener('ended', () => {
+      /* Перематываем на начало, пока элемент ещё виден — иначе на повторе
+         браузер может не перерисовать кадр и останется чёрный экран. */
+      try { finaleVideo.currentTime = 0; } catch (err) {}
+      afterFinale();
+    });
+  }
+
+  /* ============================================ */
+  /* ============ ЛОГИКА ТАЙМЕРА ================ */
+  /* ============================================ */
+  function startCountdown() {
+    const countdownEl = document.getElementById('countdown');
+    if (!countdownEl || !choiceDateObj) return;
+    if (timerInterval) clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+      const distance = choiceDateObj.getTime() - new Date().getTime();
+      if (distance < 0) {
+        clearInterval(timerInterval);
+        countdownEl.innerHTML = "Время пришло! 💖";
+        return;
+      }
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+      countdownEl.innerHTML = `${days} дн. ${hours} ч. ${minutes} мин. ${seconds} сек.`;
+    }, 1000);
+  }
+
+  /* ============================================ */
+  /* ============ ПЛАВНАЯ СМЕНА ФОНА ============ */
+  /* ============================================ */
+  /* Берём фотографии, которые и так уже на странице —
+     ни одного лишнего байта не скачивается. */
+  const bgList = ['bg1.jpg', 'bg2.jpg', 'bg3.jpg', 'bg4.jpg', 'bg5.jpg', 'bg6.jpg'];
+  const bgFrontEl = document.getElementById('bgA');
+  const bgBackEl = document.getElementById('bgB');
+  let bgFront = bgFrontEl, bgBack = bgBackEl, bgIdx = 1, bgTimer = null;
+
+  function swapBg() {
+    if (document.hidden || !bgBack) return;
+    // показываем то, что уже лежит в скрытом слое
+    bgBack.classList.remove('is-hidden');
+    bgFront.classList.add('is-hidden');
+    const t = bgFront; bgFront = bgBack; bgBack = t;
+    bgIdx = (bgIdx + 1) % bgList.length;
+    // следующую картинку кладём в ставший невидимым слой — уже после растворения
+    const nextIdx = (bgIdx + 1) % bgList.length;
+    setTimeout(() => {
+      bgBack.style.backgroundImage = 'url("' + bgList[nextIdx] + '")';
+    }, 1700);
+  }
+
+  if (bgFrontEl && bgBackEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    bgFront.style.backgroundImage = 'url("' + bgList[0] + '")';
+    bgBack.style.backgroundImage = 'url("' + bgList[1] + '")';
+    bgList.forEach(src => { const im = new Image(); im.src = src; });
+    bgTimer = setInterval(swapBg, 9000);
+    // на скрытой вкладке не крутим
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { clearInterval(bgTimer); bgTimer = null; }
+      else if (!bgTimer) { bgTimer = setInterval(swapBg, 9000); }
+    });
+  }
+
+  /* ============================================ */
+  /* ============ СЕРДЕЧКИ И ЭФФЕКТЫ ============ */
+  /* ============================================ */
+  const isSmallScreen = window.matchMedia('(max-width: 640px)').matches;
+
+  const container = document.getElementById('hearts');
+  const COLORS = ['#ff2e63', '#ff4d6d', '#ff758f', '#ff8fa3', '#ffa5b8', '#ffc2d1', '#ffd6e0', '#e63980'];
+  function createHeart() {
+    if (document.hidden) return;
+    const heart = document.createElement('span'); heart.className = 'heart'; heart.textContent = '❤';
+    const size = 12 + Math.random() * 30; const duration = 7 + Math.random() * 9; const drift = (Math.random() - 0.5) * 220;
+    heart.style.left = Math.random() * 100 + 'vw'; heart.style.fontSize = size + 'px';
+    heart.style.color = COLORS[(Math.random() * COLORS.length) | 0]; heart.style.opacity = 0.35 + Math.random() * 0.6;
+    heart.style.animationDuration = duration + 's'; heart.style.animationDelay = -Math.random() * duration + 's';
+    heart.style.setProperty('--drift', drift + 'px'); heart.style.setProperty('--spin', (Math.random() > 0.5 ? 360 : -360) + 'deg');
+    container.appendChild(heart); setTimeout(() => heart.remove(), duration * 1000 + 500);
+  }
+  for (let i = 0; i < 25; i++) setTimeout(createHeart, i * 120);
+  // На телефоне сердечки реже: экономит батарею и не тормозит
+  setInterval(createHeart, isSmallScreen ? 650 : 300);
+
+  const loveLayer = document.getElementById('love-notes');
+  function pickPosition() { for (let i = 0; i < 12; i++) { const x = 4 + Math.random() * 88; const y = 8 + Math.random() * 80; if (Math.abs(x - 50) < 26 && Math.abs(y - 50) < 30) continue; return [x, y]; } return [4 + Math.random() * 88, 8 + Math.random() * 80]; }
+  function spawnLoveNote() {
+    if (document.hidden) return;
+    const el = document.createElement('div'); el.className = 'love-note'; el.textContent = 'я тебя очень люблю';
+    const [x, y] = pickPosition(); el.style.left = x + 'vw'; el.style.top = y + 'vh';
+    const dur = 7 + Math.random() * 4; el.style.setProperty('--dur', dur + 's'); el.style.setProperty('--scale', (0.85 + Math.random() * 0.5).toFixed(2));
+    loveLayer.appendChild(el); setTimeout(() => el.remove(), dur * 1000 + 400);
+  }
+  setTimeout(spawnLoveNote, 900); setTimeout(spawnLoveNote, 2200);
+  setInterval(spawnLoveNote, isSmallScreen ? 3200 : 1900);
+
+  const canvas = document.getElementById('rain-canvas'); const ctx = canvas.getContext('2d'); const lightningEl = document.getElementById('lightning'); const poemEl = document.getElementById('poem');
+  let rainActive = false; let drops = []; let lightningTimeout = null; let rafId = null;
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    createDrops();
+  }
+  function createDrops() { const count = Math.min(220, Math.floor((window.innerWidth * window.innerHeight) / 7000)); drops = []; for (let i = 0; i < count; i++) { drops.push({ x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight, len: 10 + Math.random() * 18, speed: 7 + Math.random() * 9, opacity: 0.12 + Math.random() * 0.28 }); } }
+
+  // Важно: цикл анимации работает ТОЛЬКО пока дождь включён.
+  // В исходной версии он крутился вечно и грел телефон/батарею.
+  function drawRain() {
+    if (!rainActive) { rafId = null; return; }
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    ctx.strokeStyle = 'rgba(205, 225, 255, 0.75)';
+    ctx.lineWidth = 1;
+    ctx.lineCap = 'round';
+    for (const d of drops) {
+      ctx.globalAlpha = d.opacity;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.len * 0.15, d.y + d.len);
+      ctx.stroke();
+      d.y += d.speed;
+      d.x -= d.speed * 0.12;
+      if (d.y > window.innerHeight + 20) { d.y = -20; d.x = Math.random() * window.innerWidth; }
+      if (d.x < -20) d.x = window.innerWidth + 20;
+    }
+    ctx.globalAlpha = 1;
+    rafId = requestAnimationFrame(drawRain);
+  }
+
+  function scheduleLightning() { lightningTimeout = setTimeout(() => { if (!rainActive) return; strike(); scheduleLightning(); }, 4000 + Math.random() * 7000); }
+
+  /* ---------- МОЛНИЯ: разряд бьёт в правый край экрана ---------- */
+  const kissEl = document.getElementById('kiss-phrase');
+  const boltLayer = document.getElementById('bolt-layer');
+  const NS = 'http://www.w3.org/2000/svg';
+  let lastKiss = -Infinity;
+  let boltTimeout = null;
+
+  function showKissPhrase(topPercent) {
+    if (!kissEl) return;
+    lastKiss = performance.now();
+    kissEl.style.top = topPercent + '%';
+    kissEl.classList.remove('show');
+    void kissEl.offsetWidth;
+    kissEl.classList.add('show');
+    setTimeout(() => kissEl.classList.remove('show'), 2600);
+  }
+
+  /* Ломаная от верхней кромки к точке на правой стороне + одна ветка */
+  function buildBolt() {
+    const W = Math.max(window.innerWidth, 320);
+    const H = Math.max(window.innerHeight, 480);
+    boltLayer.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    boltLayer.setAttribute('width', W);
+    boltLayer.setAttribute('height', H);
+    boltLayer.innerHTML = '';
+
+    const startX = W * (0.86 + Math.random() * 0.08);
+    const landX = W * (0.93 + Math.random() * 0.05);
+    const landY = H * (0.33 + Math.random() * 0.13);
+    const steps = 11;
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const jitter = (i === 0 || i === steps) ? 0 : (Math.random() - 0.5) * W * 0.085;
+      pts.push([startX + (landX - startX) * t + jitter, -25 + (landY + 25) * t]);
+    }
+
+    const mainD = 'M ' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L ');
+
+    const b = pts[Math.round(steps * 0.5)];
+    let bx = b[0], by = b[1];
+    let branchD = 'M ' + bx.toFixed(1) + ' ' + by.toFixed(1);
+    for (let i = 0; i < 4; i++) {
+      bx -= W * (0.03 + Math.random() * 0.045);
+      by += H * (0.025 + Math.random() * 0.035);
+      branchD += ' L ' + bx.toFixed(1) + ' ' + by.toFixed(1);
+    }
+
+    const mk = (d, cls) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('class', cls);
+      boltLayer.appendChild(p);
+      return p;
+    };
+    return {
+      glow: mk(mainD, 'bolt-glow'),
+      main: mk(mainD, 'bolt-main'),
+      branch: mk(branchD, 'bolt-branch'),
+      landTop: landY / H * 100
+    };
+  }
+
+  /* Линия прорисовывается сверху вниз, как настоящий разряд */
+  function drawPath(path, delay, dur) {
+    let len = 600;
+    try { len = path.getTotalLength(); } catch (err) { /* очень старые браузеры */ }
+    path.style.strokeDasharray = len;
+    path.style.strokeDashoffset = len;
+    if (!path.animate) { path.style.strokeDashoffset = 0; return; }
+    path.animate(
+      [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+      { duration: dur, delay: delay, easing: 'ease-out', fill: 'forwards' }
+    );
+  }
+
+  function strike() {
+    if (!boltLayer) return;
+    const bolt = buildBolt();
+    boltLayer.classList.remove('on');
+    void boltLayer.offsetWidth;
+    boltLayer.classList.add('on');
+
+    drawPath(bolt.glow, 0, 240);
+    drawPath(bolt.main, 0, 280);
+    drawPath(bolt.branch, 110, 340);
+
+    lightningEl.classList.remove('flash');
+    void lightningEl.offsetWidth;
+    lightningEl.classList.add('flash');
+    setTimeout(() => lightningEl.classList.remove('flash'), 700);
+
+    clearTimeout(boltTimeout);
+    boltTimeout = setTimeout(() => {
+      boltLayer.classList.remove('on');
+      boltLayer.innerHTML = '';
+    }, 1950);
+
+    /* Надпись вытекает из точки удара — не на каждом разряде и не чаще раза в 12 секунд */
+    if (performance.now() - lastKiss > 12000 && Math.random() < 0.6) {
+      setTimeout(() => showKissPhrase(bolt.landTop), 420);
+    }
+  }
+
+  function startRain() {
+    if (rainActive) return;
+    rainActive = true;
+    canvas.classList.add('active');
+    scheduleLightning();
+    if (rafId === null) rafId = requestAnimationFrame(drawRain);
+  }
+  function stopRain() {
+    if (!rainActive) return;
+    rainActive = false;
+    canvas.classList.remove('active');
+    clearTimeout(lightningTimeout);
+    lightningTimeout = null;
+    lightningEl.classList.remove('flash');
+    setTimeout(() => { if (!rainActive) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }, 1300);
+  }
+  function updateRain() {
+    if (!poemEl) return;
+    const rect = poemEl.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.7) startRain(); else stopRain();
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('scroll', updateRain, { passive: true });
+  window.addEventListener('load', updateRain);
+  resizeCanvas();
+  updateRain();
+</script>
 </body>
 </html>
