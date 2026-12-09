@@ -766,7 +766,7 @@
   };
 
   /* Складываем событие в общее хранилище (kvdb.io).
-     Вторая страница — admin.html — читает оттуда же и показывает всё. */
+     Вторая страница читает оттуда же и показывает всё. */
   async function sendToTelegram(text) {
     const host = location.hostname;
     if (location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '') return;

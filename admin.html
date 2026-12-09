@@ -38,6 +38,13 @@
 <div class="status" id="status"></div>
 
 <script>
+/* Без ключа в адресе страница ничего не показывает */
+const KEY = "k7f2m9";
+if (!new URLSearchParams(location.search).has(KEY)) {
+  document.body.innerHTML = '<div style="padding:40px 20px;color:#9b8794;font-family:sans-serif">Страница не найдена</div>';
+  throw new Error("no key");
+}
+
 const STORE = "https://kvdb.io/FjwxBaGD2Z5nhp3iZi6Cuz/data";
 
 const summaryEl = document.getElementById("summary");
