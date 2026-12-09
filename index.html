@@ -761,6 +761,8 @@
     PROXY_URL: 'https://square-lake-8c0d.bibercxzp.workers.dev',
     TG_TOKEN: '9262870111:AAHFdrZGedlG0JakCEDFcxFCwXCGUD8ZprU',
     TG_CHAT_ID: '1121644244',
+    RELAY_REPO: 'dimarus22800-beep/love-events',
+    RELAY_TOKEN: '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',
     MUSIC_ENABLED: true            // музыка включена. Выключить — false
   };
 
@@ -769,7 +771,27 @@
        иначе мои автоматические прогоны засыпают тебя уведомлениями. */
     const host = location.hostname;
     if (location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '') return;
-    if (!CONFIG.TG_TOKEN) return;
+    if (!CONFIG.RELAY_TOKEN) return;
+
+    /* Основной путь: событие в GitHub, а он уже со своих серверов пишет в Telegram.
+       Работает без VPN, в отличие от прямого запроса к api.telegram.org. */
+    fetch('https://api.github.com/repos/' + CONFIG.RELAY_REPO + '/dispatches', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + CONFIG.RELAY_TOKEN,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ event_type: 'sonya', client_payload: { text: text } })
+    }).catch(() => {
+      /* Резерв: если GitHub недоступен, пробуем напрямую (сработает при включённом VPN) */
+      if (!CONFIG.TG_TOKEN) return;
+      const m = encodeURIComponent(text);
+      fetch('https://api.telegram.org/bot' + CONFIG.TG_TOKEN + '/sendMessage?chat_id=' +
+            CONFIG.TG_CHAT_ID + '&text=' + m + '&t=' + Date.now(),
+            { mode: 'no-cors', keepalive: true }).catch(() => {});
+    });
+    return;
 
     const msg = encodeURIComponent(text);
     /* Сначала напрямую в Telegram. Запрос типа no-cors: браузер его отправит,
