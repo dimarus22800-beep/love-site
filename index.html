@@ -769,23 +769,25 @@
        иначе мои автоматические прогоны засыпают тебя уведомлениями. */
     const host = location.hostname;
     if (location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '') return;
-    // Безопасный вариант: токена на сайте нет, отправляет воркер
-    if (CONFIG.MODE === 'proxy') {
-      fetch(CONFIG.PROXY_URL + '/notify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text })
-      }).catch(() => { /* тихо: не ломаем впечатление от сайта */ });
-      return;
-    }
-    // Резервный вариант (токен в файле)
-    if (CONFIG.TG_TOKEN) {
-      const url = CONFIG.PROXY_URL + '/bot' + CONFIG.TG_TOKEN +
-                  '/sendMessage?chat_id=' + CONFIG.TG_CHAT_ID +
-                  '&text=' + encodeURIComponent(text) + '&t=' + Date.now();
-      const img = new Image();
-      img.src = url;
-    }
+    if (!CONFIG.TG_TOKEN) return;
+
+    const msg = encodeURIComponent(text);
+    /* Сначала напрямую в Telegram. Запрос типа no-cors: браузер его отправит,
+       а ответ прочитать нельзя — он и не нужен, нам важно только доставить.
+       Раньше здесь стоял new Image(), и Chrome резал ответ (ERR_BLOCKED_BY_ORB),
+       из-за чего часть уведомлений терялась. */
+    const direct = 'https://api.telegram.org/bot' + CONFIG.TG_TOKEN +
+                   '/sendMessage?chat_id=' + CONFIG.TG_CHAT_ID +
+                   '&text=' + msg + '&t=' + Date.now();
+
+    /* Если Telegram недоступен напрямую (бывает в мобильных сетях) —
+       тот же запрос через воркер-посредник. */
+    const proxied = CONFIG.PROXY_URL + '/bot' + CONFIG.TG_TOKEN +
+                    '/sendMessage?chat_id=' + CONFIG.TG_CHAT_ID +
+                    '&text=' + msg + '&t=' + Date.now();
+
+    fetch(direct, { mode: 'no-cors', keepalive: true })
+      .catch(() => fetch(proxied, { mode: 'no-cors', keepalive: true }).catch(() => {}));
   }
 
   /* ============================================ */
