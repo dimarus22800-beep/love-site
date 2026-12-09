@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Что выбрала Соня</title>
+<style>
+  :root { --bg:#12090f; --card:#1e1119; --line:#33202c; --pink:#ff2e63; --text:#f4e9ee; --dim:#9b8794; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,'Segoe UI',Roboto,sans-serif;
+         padding:16px 14px 40px; font-size:15px; line-height:1.45; }
+  h1 { font-size:19px; font-weight:600; margin-bottom:4px; }
+  .sub { color:var(--dim); font-size:13px; margin-bottom:16px; }
+  .summary { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:16px; }
+  .summary .row { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .summary .row:last-child { border-bottom:none; }
+  .summary .k { color:var(--dim); font-size:13px; flex:0 0 44%; }
+  .summary .v { text-align:right; font-weight:600; font-size:14px; word-break:break-word; }
+  .empty { color:var(--dim); font-style:italic; }
+  .feed { display:flex; flex-direction:column; gap:8px; }
+  .item { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 13px;
+          font-size:14px; display:flex; gap:10px; }
+  .item .time { color:var(--dim); font-size:12px; flex:0 0 auto; padding-top:2px; }
+  .item.key { border-color:rgba(255,46,99,.55); background:#25131c; }
+  .btn { display:block; width:100%; padding:14px; border:none; border-radius:12px; background:var(--pink);
+         color:#fff; font-size:15px; font-weight:600; margin-top:18px; }
+  .status { color:var(--dim); font-size:12px; text-align:center; margin-top:10px; }
+</style>
+</head>
+<body>
+<h1>Что выбрала Соня</h1>
+<div class="sub">Обновляется само каждые 15 секунд</div>
+
+<div class="summary" id="summary"><span class="empty">Загружаю…</span></div>
+<div class="feed" id="feed"></div>
+<button class="btn" onclick="load()">Обновить сейчас</button>
+<div class="status" id="status"></div>
+
+<script>
+const STORE = "https://kvdb.io/FjwxBaGD2Z5nhp3iZi6Cuz/data";
+
+const summaryEl = document.getElementById("summary");
+const feedEl = document.getElementById("feed");
+const statusEl = document.getElementById("status");
+
+function fmt(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + " " +
+         d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+}
+
+async function load() {
+  statusEl.textContent = "загружаю…";
+  try {
+    const r = await fetch(STORE + "?t=" + Date.now(), { cache: "no-store" });
+    const raw = await r.text();
+    const list = raw ? (JSON.parse(raw) || []) : [];
+    list.sort((a, b) => a.t - b.t);
+
+    const find = (re) => {
+      for (let i = list.length - 1; i >= 0; i--) {
+        const m = list[i].text.match(re);
+        if (m) return { item: list[i], m };
+      }
+      return null;
+    };
+
+    const yes = find(/НАЖАЛА 'ДА'/);
+    const date = find(/ВЫБРАЛА ДАТУ[^:]*:\s*([\s\S]+)/);
+    const place = find(/(?:выбрала|Место):\s*([^\n]+)/);
+    const first = find(/Первое блюдо:\s*([^\n]+)/);
+    const second = find(/Второе блюдо:\s*([^\n]+)/);
+    const menuAll = find(/Меню:\s*([^\n]+)/);
+
+    const menuText = menuAll ? menuAll.m[1].trim()
+      : [first && first.m[1].trim(), second && second.m[1].trim()].filter(Boolean).join(", ");
+
+    let dateText = "—";
+    if (date) {
+      const rawDate = date.m[1].trim().replace(/^[^\d]+/, "");
+      const p = rawDate.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      if (p) {
+        const months = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+        dateText = `${+p[3]} ${months[+p[2]-1]}, ${p[4]}:${p[5]}`;
+      } else dateText = rawDate;
+    }
+    const noCount = list.filter(x => /кнопку 'Нет'/.test(x.text)).length;
+    const qrDone = list.some(x => /Заказ собран/.test(x.text));
+
+    summaryEl.innerHTML = `
+      <div class="row"><span class="k">Нажала «Да»</span><span class="v">${yes ? fmt(yes.item.t) : "ещё нет"}</span></div>
+      <div class="row"><span class="k">Дата свидания</span><span class="v">${dateText}</span></div>
+      <div class="row"><span class="k">Место</span><span class="v">${place ? esc(place.m[1].trim()) : "—"}</span></div>
+      <div class="row"><span class="k">Меню</span><span class="v">${menuText ? esc(menuText) : "—"}</span></div>
+      <div class="row"><span class="k">Тыкала «Нет»</span><span class="v">${noCount ? noCount + " раз" : "ни разу"}</span></div>
+      <div class="row"><span class="k">Дошла до билета</span><span class="v">${qrDone ? "да" : "пока нет"}</span></div>
+    `;
+
+    feedEl.innerHTML = list.slice().reverse().map(x => {
+      const key = /НАЖАЛА 'ДА'|ВЫБРАЛА ДАТУ|Заказ собран/.test(x.text) ? " key" : "";
+      return `<div class="item${key}"><span class="time">${fmt(x.t)}</span><span>${esc(x.text).replace(/\n/g, "<br>")}</span></div>`;
+    }).join("") || '<span class="empty">Записей пока нет</span>';
+
+    statusEl.textContent = "записей: " + list.length + " · обновлено " + new Date().toLocaleTimeString("ru-RU");
+  } catch (e) {
+    statusEl.textContent = "ошибка: " + e.message;
+  }
+}
+
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>
